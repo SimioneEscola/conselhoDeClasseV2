@@ -1,0 +1,2506 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Conselho de Classe · Simioni</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>if(typeof pdfjsLib!=='undefined'){pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';}</script>
+<style>
+:root {
+  --bg: #f0f2f5;
+  --surface: #ffffff;
+  --surface2: #f5f6f9;
+  --surface3: #eceef3;
+  --border: #e3e6ed;
+  --border2: #cdd1dc;
+  --text: #141824;
+  --text2: #4a5270;
+  --muted: #8c91ab;
+  --accent: #3b5bdb;
+  --accent2: #4c6ef5;
+  --accent-bg: #eef2ff;
+  --accent-border: #c5d0fa;
+  --green: #2f9e44;
+  --green-bg: #ebfbee;
+  --green-border: #b2f2bb;
+  --amber: #e67700;
+  --amber-bg: #fff9db;
+  --amber-border: #ffec99;
+  --red: #c92a2a;
+  --red-bg: #fff5f5;
+  --red-border: #ffc9c9;
+  --purple: #7048e8;
+  --purple-bg: #f3f0ff;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.05), 0 4px 16px rgba(0,0,0,0.04);
+  --shadow-md: 0 2px 8px rgba(0,0,0,0.07), 0 8px 28px rgba(0,0,0,0.06);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13.5px;
+  line-height: 1.55;
+  min-height: 100vh;
+}
+
+/* ── HEADER ── */
+header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 28px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 58px;
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  box-shadow: 0 1px 0 var(--border);
+}
+.logo {
+  font-family: 'DM Mono', monospace;
+  font-weight: 500;
+  font-size: 13.5px;
+  letter-spacing: -0.2px;
+  color: var(--text);
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.logo-dot { width: 8px; height: 8px; background: var(--accent); border-radius: 50%; flex-shrink: 0; }
+.logo em { color: var(--accent); font-style: normal; }
+.turma-badge {
+  font-size: 11.5px;
+  color: var(--text2);
+  padding: 4px 12px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.header-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.pill {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+.pill-blue   { background: var(--accent-bg); color: var(--accent); border: 1px solid var(--accent-border); }
+.pill-red    { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
+.pill-amber  { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-border); }
+.pill-green  { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+
+/* ── NAV TABS ── */
+nav {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 28px;
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+nav::-webkit-scrollbar { display: none; }
+.tab {
+  padding: 13px 20px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all .15s;
+  white-space: nowrap;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tab .tab-icon { font-size: 14px; }
+.tab:hover { color: var(--text2); }
+.tab.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+
+/* ── MAIN ── */
+main { padding: 24px 28px; max-width: 1460px; }
+.panel { display: none; }
+.panel.active { display: block; animation: fadeIn .18s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ── CARDS ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px 24px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+}
+.card h2 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+.card p.sub { color: var(--text2); font-size: 12.5px; margin-bottom: 16px; line-height: 1.6; }
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.card-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); }
+
+/* ── FORM ── */
+.form-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.form-group { display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 160px; }
+label { font-size: 11px; font-weight: 700; color: var(--text2); text-transform: uppercase; letter-spacing: .4px; }
+input[type=text], input[type=number], select, textarea {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 9px 13px;
+  color: var(--text);
+  font-size: 13px;
+  font-family: 'DM Sans', sans-serif;
+  outline: none;
+  transition: border-color .15s, background .15s;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--accent);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(59,91,219,.08);
+}
+textarea {
+  width: 100%;
+  height: 200px;
+  font-family: 'DM Mono', monospace;
+  font-size: 11.5px;
+  resize: vertical;
+  line-height: 1.7;
+}
+
+.code-hint {
+  background: var(--accent-bg);
+  border: 1px solid var(--accent-border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-sm);
+  padding: 13px 15px;
+  font-size: 12px;
+  color: #1e3a8a;
+  line-height: 1.8;
+  margin-bottom: 14px;
+}
+
+.notice-box {
+  background: var(--amber-bg);
+  border: 1px solid var(--amber-border);
+  border-left: 3px solid var(--amber);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  font-size: 12px;
+  color: #7c4a00;
+  margin-bottom: 14px;
+  line-height: 1.7;
+}
+
+/* ── BTNS ── */
+.btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 18px;
+  border-radius: var(--radius-sm);
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 12.5px;
+  font-family: 'DM Sans', sans-serif;
+  transition: all .15s;
+  white-space: nowrap;
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: #3451c7; box-shadow: 0 2px 12px rgba(59,91,219,.28); }
+.btn-ghost { background: var(--surface2); color: var(--text2); border: 1px solid var(--border); }
+.btn-ghost:hover { border-color: var(--border2); color: var(--text); }
+.btn-danger { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
+.btn-danger:hover { background: #fee2e2; }
+
+.msg { margin-top: 10px; font-size: 12.5px; font-weight: 600; padding: 8px 12px; border-radius: 6px; display: none; }
+.msg.ok  { display: block; background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+.msg.err { display: block; background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
+
+/* ── KPI GRID ── */
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.kpi {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
+}
+.kpi::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--kpi-color, var(--border));
+}
+.kpi-label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .55px; color: var(--muted); margin-bottom: 8px; }
+.kpi-value { font-family: 'DM Mono', monospace; font-size: 30px; font-weight: 500; line-height: 1; }
+.kpi-sub { font-size: 11px; color: var(--muted); margin-top: 6px; }
+
+/* ── CHARTS ── */
+.charts-row { display: grid; grid-template-columns: 260px 1fr; gap: 14px; margin-bottom: 16px; }
+@media (max-width: 760px) { .charts-row { grid-template-columns: 1fr; } }
+.chart-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  box-shadow: var(--shadow);
+}
+.chart-card h3 { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); margin-bottom: 14px; }
+.chart-wrap { position: relative; height: 190px; }
+
+/* ── FREQ BARS ── */
+.freq-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
+.freq-item { display: flex; align-items: center; gap: 10px; }
+.freq-name { font-size: 12px; width: 120px; flex-shrink: 0; color: var(--text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.freq-track { flex: 1; height: 6px; background: var(--surface3); border-radius: 3px; overflow: hidden; }
+.freq-fill { height: 100%; border-radius: 3px; transition: width .4s ease; }
+.freq-pct { font-family: 'DM Mono', monospace; font-size: 11px; font-weight: 500; width: 36px; text-align: right; flex-shrink: 0; }
+
+/* ── TABLE ── */
+.table-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  margin-bottom: 20px;
+}
+.table-toolbar {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  background: var(--surface2);
+}
+.search-input {
+  flex: 1;
+  min-width: 180px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 13px;
+  font-size: 12.5px;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  outline: none;
+}
+.search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(59,91,219,.08); }
+.table-count { font-size: 11.5px; color: var(--muted); font-weight: 500; margin-left: auto; white-space: nowrap; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+thead { background: var(--surface2); position: sticky; top: 0; }
+th {
+  padding: 9px 11px;
+  text-align: left;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  color: var(--muted);
+  white-space: nowrap;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  user-select: none;
+}
+th:hover { color: var(--text2); }
+th.sorted { color: var(--accent); }
+td { padding: 8px 11px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tr.clickable:hover td { background: #f7f8fc; cursor: pointer; }
+tr.freq-alert td:first-child { border-left: 3px solid var(--red); }
+
+/* ── NOTA CHIP ── */
+.nc {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 24px;
+  border-radius: 5px;
+  font-family: 'DM Mono', monospace;
+  font-weight: 500;
+  font-size: 12px;
+}
+.nc-red    { background: var(--red-bg);   color: var(--red);   border: 1px solid var(--red-border); }
+.nc-amber  { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-border); }
+.nc-green  { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+.nc-nd     { background: var(--surface3); color: var(--muted); font-size: 10px; }
+
+/* ── FLAG CHIP ── */
+.flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+.flag-busca    { background: var(--red-bg);   color: var(--red);   border: 1px solid var(--red-border); }
+.flag-atencao  { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-border); }
+.flag-destaque { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+.flag-ok       { background: var(--accent-bg); color: var(--accent); border: 1px solid var(--accent-border); }
+.flag-freqbaixa { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); font-size: 10px; margin-left: 3px; }
+
+/* ── FREQ INLINE ── */
+.freq-inline { display: flex; align-items: center; gap: 6px; }
+.freq-mini { height: 5px; width: 48px; background: var(--surface3); border-radius: 3px; overflow: hidden; flex-shrink: 0; }
+.freq-mini-fill { height: 100%; border-radius: 3px; }
+.freq-num { font-family: 'DM Mono', monospace; font-size: 11.5px; font-weight: 500; }
+
+/* ── ALUNO DETAIL ── */
+.detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+@media (max-width: 700px) { .detail-grid { grid-template-columns: 1fr; } }
+
+.detail-header-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  box-shadow: var(--shadow);
+}
+.avatar {
+  width: 50px; height: 50px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'DM Mono', monospace;
+  font-weight: 500; font-size: 16px;
+  flex-shrink: 0;
+}
+.detail-name { font-size: 17px; font-weight: 700; }
+.detail-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+.detail-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-left: auto; }
+
+.alert-card {
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  margin-bottom: 14px;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+.alert-card.red    { background: var(--red-bg);   border: 1px solid var(--red-border); }
+.alert-card.amber  { background: var(--amber-bg); border: 1px solid var(--amber-border); }
+.alert-card.green  { background: var(--green-bg); border: 1px solid var(--green-border); }
+.alert-card.blue   { background: var(--accent-bg); border: 1px solid var(--accent-border); }
+.alert-icon { font-size: 20px; flex-shrink: 0; }
+.alert-title { font-weight: 700; font-size: 13px; margin-bottom: 4px; }
+.alert-text  { font-size: 12px; color: var(--text2); line-height: 1.65; }
+
+/* Freq alert específico */
+.freq-alert-banner {
+  background: var(--red-bg);
+  border: 1px solid var(--red-border);
+  border-left: 4px solid var(--red);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  font-size: 12px;
+  color: var(--red);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ── BIMESTRE TIMELINE ── */
+.bim-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; }
+.bim-cell {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  text-align: center;
+  box-shadow: var(--shadow);
+  transition: all .2s;
+}
+.bim-cell.current { border-color: var(--accent); background: var(--accent-bg); }
+.bim-cell.future  { opacity: .4; }
+.bim-num   { font-family: 'DM Mono', monospace; font-size: 22px; font-weight: 500; }
+.bim-label { font-size: 10px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); margin-top: 2px; }
+.bim-media { font-family: 'DM Mono', monospace; font-size: 14px; font-weight: 500; margin-top: 6px; }
+
+/* ── DISC GRID ── */
+.disc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.disc-cell {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 13px;
+  box-shadow: var(--shadow);
+}
+.disc-cell.red    { border-left: 3px solid var(--red);   }
+.disc-cell.amber  { border-left: 3px solid var(--amber); }
+.disc-cell.green  { border-left: 3px solid var(--green); }
+.disc-name { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; color: var(--muted); margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.disc-nota { font-family: 'DM Mono', monospace; font-size: 24px; font-weight: 500; }
+.disc-faltas { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+/* ── REC GRID ── */
+.rec-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.rec-cell {
+  border-radius: var(--radius-sm);
+  padding: 11px 13px;
+  font-size: 12px;
+}
+.rec-cell.red   { background: var(--red-bg);   border: 1px solid var(--red-border);   border-left: 3px solid var(--red); }
+.rec-cell.amber { background: var(--amber-bg); border: 1px solid var(--amber-border); border-left: 3px solid var(--amber); }
+.rec-cell.green { background: var(--green-bg); border: 1px solid var(--green-border); border-left: 3px solid var(--green); }
+.rec-disc { font-weight: 700; font-size: 11px; margin-bottom: 4px; }
+.rec-text { color: var(--text2); font-size: 11.5px; line-height: 1.55; }
+
+/* ── RISK & DESTAQUE ── */
+.section-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  color: var(--muted);
+  margin: 20px 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.section-title .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+.dest-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; }
+.dest-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: box-shadow .15s, transform .15s;
+}
+.dest-card:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+.dest-card-name { font-weight: 700; font-size: 13.5px; margin-bottom: 3px; }
+.dest-card-meta { font-size: 11.5px; color: var(--muted); margin-bottom: 10px; }
+.dest-card-action { font-size: 11.5px; padding: 8px 10px; border-radius: 6px; line-height: 1.55; }
+.dest-card-action.green  { background: var(--green-bg);  color: #145c25; border: 1px solid var(--green-border); }
+.dest-card-action.blue   { background: var(--accent-bg); color: #1e3a8a; border: 1px solid var(--accent-border); }
+.dest-card-action.amber  { background: var(--amber-bg);  color: #7c4a00; border: 1px solid var(--amber-border); }
+.dest-card-action.red    { background: var(--red-bg);    color: #7f1d1d; border: 1px solid var(--red-border); }
+.mini-notas { display: flex; gap: 3px; flex-wrap: wrap; margin-bottom: 8px; }
+
+/* ── BACK & MISC ── */
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 7px 14px;
+  font-size: 12px;
+  color: var(--text2);
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  margin-bottom: 16px;
+  font-weight: 600;
+  transition: all .15s;
+}
+.back-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+.empty { text-align: center; padding: 60px 20px; color: var(--muted); }
+.empty .icon { font-size: 42px; margin-bottom: 12px; }
+.empty h3 { font-size: 15px; color: var(--text2); margin-bottom: 6px; }
+.empty p { font-size: 12.5px; }
+
+.parse-log {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--text2);
+  max-height: 130px;
+  overflow-y: auto;
+  margin-top: 10px;
+  line-height: 1.85;
+}
+
+/* ── DISCIPLINAS DETECTADAS BADGES ── */
+.disc-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.disc-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 20px;
+  background: var(--accent-bg);
+  color: var(--accent);
+  border: 1px solid var(--accent-border);
+}
+
+/* ── SUMÁRIO DETALHADO DE FREQ ── */
+.freq-summary-card {
+  background: var(--red-bg);
+  border: 1px solid var(--red-border);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+}
+.freq-summary-card h3 { font-size: 12px; font-weight: 700; color: var(--red); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 12px; }
+.freq-aluno-row { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--red-border); }
+.freq-aluno-row:last-child { border-bottom: none; }
+.freq-aluno-name { font-weight: 600; font-size: 12.5px; flex: 1; }
+.freq-aluno-pct { font-family: 'DM Mono', monospace; font-weight: 500; color: var(--red); font-size: 13px; }
+.freq-aluno-badge { font-size: 10px; font-weight: 700; padding: 2px 7px; background: var(--red); color: white; border-radius: 20px; white-space: nowrap; }
+
+/* ── SORT INDICATOR ── */
+.sort-ind { display: inline; margin-left: 3px; font-size: 9px; }
+
+/* ── IMPORT WRAP ── */
+.import-wrap { max-width: 880px; }
+
+/* ── DISCIPLINAS CONFIG ── */
+.disc-config-area { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px; margin-top: 10px; }
+.disc-config-area label { margin-bottom: 8px; display: block; }
+.disc-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.disc-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: var(--accent-bg);
+  color: var(--accent);
+  border: 1px solid var(--accent-border);
+  cursor: default;
+}
+.disc-tag .rm { cursor: pointer; font-size: 13px; color: var(--accent); opacity: .7; }
+.disc-tag .rm:hover { opacity: 1; }
+.disc-add-row { display: flex; gap: 8px; margin-top: 8px; }
+.disc-add-input { flex: 1; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 7px 11px; font-size: 12.5px; font-family: 'DM Sans', sans-serif; color: var(--text); outline: none; }
+.disc-add-input:focus { border-color: var(--accent); }
+
+/* ── MODO MANUAL ── */
+.tab-mode { display: flex; gap: 0; background: var(--surface3); border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; width: fit-content; margin-bottom: 14px; }
+.tab-mode-btn { padding: 7px 16px; font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer; transition: all .15s; font-family: 'DM Sans', sans-serif; border: none; background: none; }
+.tab-mode-btn.active { background: var(--surface); color: var(--accent); box-shadow: inset 0 0 0 1px var(--border); }
+
+/* ── OVERVIEW SECTION ── */
+.overview-top { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+@media (max-width: 900px) { .overview-top { grid-template-columns: 1fr; } }
+
+/* ── GRID OVERRIDE ── */
+.full-width { grid-column: 1 / -1; }
+
+/* ══ CONSELHO ABA ══ */
+.conselho-wrap { max-width: 960px; }
+.conselho-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 18px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.conselho-section-header {
+  background: var(--surface2);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.conselho-section-icon { font-size: 18px; }
+.conselho-section-title { font-size: 13px; font-weight: 700; color: var(--text); }
+.conselho-section-sub { font-size: 11.5px; color: var(--muted); margin-left: auto; }
+.conselho-section-body { padding: 18px 20px; }
+.questao-block { margin-bottom: 20px; }
+.questao-block:last-child { margin-bottom: 0; }
+.questao-label {
+  font-size: 12px; font-weight: 700; color: var(--text2);
+  margin-bottom: 6px; display: flex; align-items: flex-start; gap: 8px; line-height: 1.5;
+}
+.questao-num {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 20px; height: 20px;
+  background: var(--accent-bg); color: var(--accent);
+  border: 1px solid var(--accent-border);
+  border-radius: 50%; font-size: 10px; font-weight: 700;
+  flex-shrink: 0; margin-top: 1px;
+}
+.questao-hint { font-size: 11px; color: var(--muted); margin-bottom: 6px; margin-left: 28px; font-style: italic; }
+.questao-textarea {
+  width: 100%; min-height: 72px;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 10px 13px;
+  color: var(--text); font-size: 12.5px;
+  font-family: 'DM Sans', sans-serif; line-height: 1.6;
+  resize: vertical; outline: none; transition: border-color .15s, background .15s;
+}
+.questao-textarea:focus { border-color: var(--accent); background: #fff; box-shadow: 0 0 0 3px rgba(59,91,219,.08); }
+.termometro-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin-bottom: 10px; }
+.termo-card {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 12px 14px;
+}
+.termo-disc { font-size: 11.5px; font-weight: 700; color: var(--text); margin-bottom: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.termo-btns { display: flex; gap: 4px; }
+.termo-btn {
+  flex: 1; padding: 5px 2px; border: 1px solid var(--border); border-radius: 6px;
+  font-size: 10px; font-weight: 700; cursor: pointer;
+  background: var(--surface); color: var(--muted);
+  font-family: 'DM Sans', sans-serif; transition: all .12s; text-align: center;
+}
+.termo-btn:hover { border-color: var(--border2); }
+.termo-btn.sel-verde  { background: var(--green-bg);  color: var(--green);  border-color: var(--green-border); }
+.termo-btn.sel-amber  { background: var(--amber-bg);  color: var(--amber);  border-color: var(--amber-border); }
+.termo-btn.sel-red    { background: var(--red-bg);    color: var(--red);    border-color: var(--red-border); }
+.termo-btn.sel-purple { background: var(--purple-bg); color: var(--purple); border: 1px solid #c5b4fc; }
+.enc-list { display: flex; flex-direction: column; gap: 10px; }
+.enc-item {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 13px 15px;
+  display: grid; grid-template-columns: 1fr 160px 160px 34px; gap: 10px; align-items: start;
+}
+@media (max-width: 700px) { .enc-item { grid-template-columns: 1fr; } }
+.enc-item input, .enc-item select {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 6px; padding: 7px 10px;
+  color: var(--text); font-size: 12px;
+  font-family: 'DM Sans', sans-serif; outline: none; width: 100%;
+}
+.enc-item input:focus, .enc-item select:focus { border-color: var(--accent); }
+.enc-remove {
+  width: 32px; height: 32px; border: 1px solid var(--red-border);
+  background: var(--red-bg); color: var(--red); border-radius: 6px;
+  cursor: pointer; font-size: 15px; font-family: sans-serif;
+  display: flex; align-items: center; justify-content: center;
+}
+.enc-remove:hover { background: #fee2e2; }
+.enc-field-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; color: var(--muted); margin-bottom: 4px; }
+.meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.meta-field { display: flex; flex-direction: column; gap: 4px; }
+.meta-field label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; color: var(--muted); }
+.meta-field input, .meta-field select, .meta-field textarea {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 8px 12px;
+  color: var(--text); font-size: 12.5px;
+  font-family: 'DM Sans', sans-serif; outline: none; transition: border-color .15s;
+}
+.meta-field input:focus, .meta-field select:focus, .meta-field textarea:focus { border-color: var(--accent); background: #fff; }
+.presentes-area {
+  width: 100%; min-height: 60px; background: var(--surface2); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 10px 13px; font-size: 12.5px;
+  font-family: 'DM Sans', sans-serif; color: var(--text); resize: vertical; outline: none;
+}
+.presentes-area:focus { border-color: var(--accent); background: #fff; }
+.ata-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.55);
+  z-index: 9000; display: flex; align-items: center; justify-content: center; padding: 20px;
+}
+.ata-modal {
+  background: #fff; border-radius: var(--radius);
+  width: 100%; max-width: 820px; max-height: 90vh;
+  display: flex; flex-direction: column; box-shadow: 0 8px 40px rgba(0,0,0,.25);
+}
+.ata-modal-header { padding: 16px 22px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
+.ata-modal-header h3 { font-size: 15px; font-weight: 700; flex: 1; }
+.ata-modal-body { flex: 1; overflow-y: auto; padding: 24px 28px; }
+.ata-modal-footer { padding: 14px 22px; border-top: 1px solid var(--border); display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.ata-content { font-family: 'Times New Roman', serif; font-size: 13.5px; line-height: 1.85; color: #111; white-space: pre-wrap; }
+.sugestao-block { margin-top: 10px; }
+.sugestao-block textarea {
+  width: 100%; min-height: 54px; background: var(--surface2);
+  border: 1px dashed var(--border2); border-radius: var(--radius-sm);
+  padding: 9px 12px; color: var(--text); font-size: 12px;
+  font-family: 'DM Sans', sans-serif; resize: vertical; outline: none;
+}
+.sugestao-block textarea:focus { border-color: var(--accent); background: #fff; border-style: solid; }
+.sug-label { font-size: 10.5px; font-weight: 700; color: var(--purple); text-transform: uppercase; letter-spacing: .4px; margin-bottom: 4px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><div class="logo-dot"></div>SIMIONI <em>/</em> Conselho de Classe</div>
+  <span class="turma-badge" id="turmaLabel">Sem dados carregados</span>
+  <div class="header-right" id="headerPills"></div>
+</header>
+
+<nav>
+  <div class="tab active" data-tab="import"><span class="tab-icon">📥</span>Importar Dados</div>
+  <div class="tab" data-tab="overview"><span class="tab-icon">📊</span>Visão Geral</div>
+  <div class="tab" data-tab="aluno"><span class="tab-icon">👤</span>Detalhe Aluno</div>
+  <div class="tab" data-tab="risco"><span class="tab-icon">🚨</span>Risco & Frequência</div>
+  <div class="tab" data-tab="destaque"><span class="tab-icon">⭐</span>Destaques & Ações</div>
+  <div class="tab" data-tab="conselho"><span class="tab-icon">📋</span>Conselho · Análise & Ata</div>
+</nav>
+
+<main>
+
+<!-- ══════════ IMPORT ══════════ -->
+<div class="panel active" id="panel-import">
+<div class="import-wrap">
+
+  <div class="card">
+    <h2>Configuração da Turma</h2>
+    <p class="sub">Preencha os campos abaixo. As disciplinas são detectadas automaticamente do texto colado — ou você pode configurá-las manualmente.</p>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Nome da Turma</label>
+        <input type="text" id="inTurma" placeholder="Ex: 3ª Série A · Ensino Médio">
+      </div>
+      <div class="form-group" style="max-width:130px">
+        <label>Bimestre</label>
+        <select id="inBim">
+          <option value="1">1º Bimestre</option>
+          <option value="2">2º Bimestre</option>
+          <option value="3">3º Bimestre</option>
+          <option value="4">4º Bimestre</option>
+        </select>
+      </div>
+      <div class="form-group" style="max-width:130px">
+        <label>Total de Aulas</label>
+        <input type="number" id="inAulas" value="42" min="1">
+      </div>
+      <div class="form-group" style="max-width:160px">
+        <label>Freq. Mínima (%)</label>
+        <input type="number" id="inFreqMin" value="75" min="1" max="100">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Disciplinas da Turma</h2>
+    <p class="sub">Modo automático: o sistema detecta as disciplinas do cabeçalho do PDF. Ou configure manualmente abaixo para turmas com disciplinas específicas (Desenv. de Sistemas, Proj. de Vida, etc.).</p>
+
+    <div class="tab-mode" id="discModeTab">
+      <button class="tab-mode-btn active" onclick="setDiscMode('auto')">🔍 Detecção Automática</button>
+      <button class="tab-mode-btn" onclick="setDiscMode('manual')">✏️ Manual</button>
+    </div>
+
+    <div id="discAutoArea">
+      <div class="notice-box">
+        ⚡ As disciplinas serão extraídas automaticamente do cabeçalho do PDF. Após processar, elas aparecerão listadas aqui para confirmação.
+      </div>
+    </div>
+
+    <div id="discManualArea" style="display:none">
+      <div class="disc-config-area">
+        <label>Disciplinas configuradas:</label>
+        <div class="disc-tags" id="discTagList"></div>
+        <div class="disc-add-row">
+          <input class="disc-add-input" id="discAddInput" placeholder="Ex: Desenvolvimento de Sistemas" onkeydown="if(event.key==='Enter')addDiscManual()">
+          <button class="btn btn-ghost" style="padding:7px 14px" onclick="addDiscManual()">+ Adicionar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Importar Dados do MAPÃO</h2>
+    <div class="code-hint">
+      <strong>Opção 1 — Upload do PDF:</strong> Clique no botão abaixo para enviar o PDF do MAPÃO diretamente.<br>
+      <strong>Opção 2 — Colar texto:</strong> Abra o PDF, copie toda a tabela (Ctrl+A → Ctrl+C) e cole na área abaixo.<br>
+      <strong>O sistema extrai automaticamente:</strong> Nomes · Situação · Notas (M) · Faltas (F) · Frequência total
+    </div>
+    <div class="btn-row" style="margin-bottom:10px">
+      <label class="btn btn-ghost" style="cursor:pointer">
+        📄 Enviar PDF do MAPÃO
+        <input type="file" id="pdfFileInput" accept=".pdf" style="display:none" onchange="handlePdfUpload(this)">
+      </label>
+      <span id="pdfFileName" style="font-size:12px;color:var(--text2);align-self:center"></span>
+    </div>
+    <div id="pdfLoadingMsg" style="display:none;font-size:12.5px;color:var(--accent);margin-bottom:8px">⏳ Extraindo texto do PDF...</div>
+    <textarea id="dataIn" placeholder="Cole aqui o texto copiado do PDF do MAPÃO, ou use o botão acima para enviar o PDF..."></textarea>
+    <div id="parseLog" class="parse-log" style="display:none"></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="processData()">⚡ Processar & Gerar Dashboards</button>
+      <button class="btn btn-ghost" onclick="loadDemo()">📄 Demonstração</button>
+      <button class="btn btn-danger" onclick="clearAll()">✕ Limpar</button>
+    </div>
+    <div class="msg" id="importMsg"></div>
+  </div>
+</div>
+</div>
+
+<!-- ══════════ OVERVIEW ══════════ -->
+<div class="panel" id="panel-overview">
+  <div class="kpi-grid" id="kpiGrid"></div>
+  <div id="freqAlertSection"></div>
+  <div class="charts-row">
+    <div class="chart-card">
+      <h3>Perfis da Turma</h3>
+      <div class="chart-wrap"><canvas id="cPizza"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Média por Disciplina</h3>
+      <div class="chart-wrap"><canvas id="cBar"></canvas></div>
+    </div>
+  </div>
+  <div class="chart-card" style="margin-bottom:16px">
+    <h3>Frequência por Disciplina (estimada)</h3>
+    <div id="freqBars" style="padding-top:4px"></div>
+  </div>
+  <div class="table-card">
+    <div class="table-toolbar">
+      <input class="search-input" id="searchBox" placeholder="🔍 Buscar aluno..." oninput="renderTable()">
+      <select id="filtSit" onchange="renderTable()" style="min-width:120px">
+        <option value="">Todas as Situações</option>
+        <option value="Ativo">Ativos</option>
+        <option value="Transferido">Transferidos</option>
+        <option value="Remanejamento">Remanejamento</option>
+      </select>
+      <select id="filtFlag" onchange="renderTable()" style="min-width:140px">
+        <option value="">Todos os Perfis</option>
+        <option value="busca">🚨 Busca Ativa</option>
+        <option value="freqbaixa">📅 Freq. Baixa</option>
+        <option value="atencao">⚠️ Atenção</option>
+        <option value="ok">📘 Adequado</option>
+        <option value="destaque">⭐ Destaque</option>
+      </select>
+      <span class="table-count" id="tableCount"></span>
+    </div>
+    <div class="table-wrap"><table><thead id="tHead"></thead><tbody id="tBody"></tbody></table></div>
+  </div>
+</div>
+
+<!-- ══════════ ALUNO ══════════ -->
+<div class="panel" id="panel-aluno">
+  <div id="alunoContent">
+    <div class="empty"><div class="icon">👤</div><h3>Nenhum aluno selecionado</h3><p>Clique em uma linha da Visão Geral para ver o painel individual.</p></div>
+  </div>
+</div>
+
+<!-- ══════════ RISCO & FREQ ══════════ -->
+<div class="panel" id="panel-risco">
+  <div id="riscoContent"><div class="empty"><div class="icon">📊</div><h3>Sem dados</h3><p>Importe os dados da turma primeiro.</p></div></div>
+</div>
+
+<!-- ══════════ DESTAQUE ══════════ -->
+<div class="panel" id="panel-destaque">
+  <div id="destaqueContent"><div class="empty"><div class="icon">⭐</div><h3>Sem dados</h3><p>Importe os dados da turma primeiro.</p></div></div>
+</div>
+
+<!-- ══════════ CONSELHO ══════════ -->
+<div class="panel" id="panel-conselho">
+<div class="conselho-wrap">
+
+<div class="conselho-section">
+  <div class="conselho-section-header">
+    <span class="conselho-section-icon">📌</span>
+    <span class="conselho-section-title">Dados da Reunião</span>
+    <span class="conselho-section-sub">Informações obrigatórias para a ata</span>
+  </div>
+  <div class="conselho-section-body">
+    <div class="meta-grid">
+      <div class="meta-field"><label>Escola / Unidade Escolar</label><input type="text" id="ataEscola" placeholder="Nome completo da unidade escolar"></div>
+      <div class="meta-field"><label>Diretor(a)</label><input type="text" id="ataDiretor" placeholder="Nome do(a) diretor(a)"></div>
+      <div class="meta-field"><label>Coordenador(a) Pedagógico(a)</label><input type="text" id="ataCoordenador" placeholder="Nome do(a) coordenador(a)"></div>
+      <div class="meta-field"><label>Turma / Série</label><input type="text" id="ataTurma" placeholder="Ex: 3ª Série B — Ensino Médio"></div>
+      <div class="meta-field"><label>Bimestre / Período</label>
+        <select id="ataBimestre">
+          <option value="1º Bimestre">1º Bimestre</option>
+          <option value="2º Bimestre">2º Bimestre</option>
+          <option value="3º Bimestre">3º Bimestre</option>
+          <option value="4º Bimestre">4º Bimestre</option>
+        </select>
+      </div>
+      <div class="meta-field"><label>Ano Letivo</label><input type="text" id="ataAno" placeholder="Ex: 2025"></div>
+      <div class="meta-field"><label>Data da Reunião</label><input type="date" id="ataData"></div>
+      <div class="meta-field"><label>Horário de Início</label><input type="time" id="ataHoraInicio"></div>
+      <div class="meta-field"><label>Horário de Término</label><input type="time" id="ataHoraFim"></div>
+      <div class="meta-field"><label>Local / Sala</label><input type="text" id="ataLocal" placeholder="Ex: Sala de professores, Bloco A"></div>
+    </div>
+    <div style="margin-top:14px">
+      <div class="enc-field-label" style="margin-bottom:6px">Docentes e Demais Participantes Presentes</div>
+      <textarea class="presentes-area" id="ataPresentes" placeholder="Liste nome e disciplina. Ex:&#10;Prof. João Silva — Matemática&#10;Profª Ana Costa — Língua Portuguesa"></textarea>
+    </div>
+  </div>
+</div>
+
+<div class="conselho-section">
+  <div class="conselho-section-header">
+    <span class="conselho-section-icon">🔍</span>
+    <span class="conselho-section-title">1. Análise Coletiva da Turma</span>
+    <span class="conselho-section-sub">Aspectos qualitativos coletivos · Res. SE 08/2012</span>
+  </div>
+  <div class="conselho-section-body">
+    <div class="questao-block">
+      <div class="questao-label"><span class="questao-num">1</span>Qual é o perfil geral desta turma? Como o colegiado descreve o clima de aprendizagem, a participação e o engajamento coletivo neste bimestre?</div>
+      <div class="questao-hint">Considere: vínculos entre pares, relação com os professores, protagonismo, comportamento diante de desafios.</div>
+      <textarea class="questao-textarea" id="q1" placeholder="Registre as percepções coletivas do colegiado sobre a turma…"></textarea>
+    </div>
+    <div class="questao-block">
+      <div class="questao-label"><span class="questao-num">2</span>Existe padrão de baixo desempenho concentrado em disciplinas específicas? O colegiado consegue identificar hipóteses pedagógicas para esse fenômeno?</div>
+      <div class="questao-hint">Atenção: o dado quantitativo abre a pergunta — nunca fecha o diagnóstico.</div>
+      <textarea class="questao-textarea" id="q2" placeholder="Relacione as disciplinas com dificuldades e as hipóteses levantadas…"></textarea>
+    </div>
+    <div class="questao-block">
+      <div class="questao-label"><span class="questao-num">3</span>Em quais disciplinas a turma apresenta melhor desempenho? Quais práticas pedagógicas podem ter contribuído para esses resultados?</div>
+      <div class="questao-hint">Oportunidade de identificar e socializar boas práticas entre o colegiado.</div>
+      <textarea class="questao-textarea" id="q3" placeholder="Registre as disciplinas com bom desempenho e as estratégias associadas…"></textarea>
+    </div>
+    <div class="questao-block">
+      <div class="questao-label"><span class="questao-num">4</span>A frequência da turma apresenta algum padrão preocupante? Há contextos de vida ou questões institucionais que explicam as ausências?</div>
+      <textarea class="questao-textarea" id="q4" placeholder="Registre a análise coletiva sobre frequência e os contextos identificados…"></textarea>
+    </div>
+    <div class="questao-block">
+      <div class="questao-label"><span class="questao-num">5</span><span style="background:var(--purple-bg);color:var(--purple);border:1px solid #c5b4fc;border-radius:20px;padding:2px 8px;font-size:10px">💜 Inovação</span>&nbsp;Voz do Aluno — O colegiado teve acesso a retorno dos próprios alunos sobre o processo de aprendizagem? Como os estudantes avaliam seu próprio percurso?</div>
+      <div class="questao-hint">Autoavaliação discente, rodas de conversa, formulários de escuta ativa — quando o aluno narra seu processo, a análise ganha profundidade.</div>
+      <textarea class="questao-textarea" id="q5" placeholder="Registre percepções sobre a voz do aluno no processo avaliativo…"></textarea>
+    </div>
+  </div>
+</div>
+
+<div class="conselho-section">
+  <div class="conselho-section-header">
+    <span class="conselho-section-icon">📐</span>
+    <span class="conselho-section-title">2. Reflexão sobre Práticas Avaliativas</span>
+    <span class="conselho-section-sub">Aspecto qualitativo sobrepõe o quantitativo · Ind. CEB 22/98</span>
+  </div>
+  <div class="conselho-section-body">
+    <div class="questao-block">
+      <div class="questao-label"><span class="questao-num">6</span>Quais instrumentos avaliativos foram utilizados além da prova escrita? A nota registrada representa processo ou apenas produto final?</div>
+      <div class="questao-hint">Ex: portfólio, seminário, autoavaliação, avaliação por pares, projeto, produção textual contextualizada.</div>
+      <textarea class="questao-textarea" id="q6" placeholder="Liste os instrumentos utilizados por disciplina e como cada um capturou o processo…"></textarea>
+    </div>
+    <div class="questao-block">
+      <div class="questao-label"><span class="questao-num">7</span>Os critérios de avaliação foram compartilhados com os alunos antes? Houve devolutiva qualitativa que permitiu ao estudante compreender o que aprendeu e o que precisa avançar?</div>
+      <textarea class="questao-textarea" id="q7" placeholder="Descreva como os critérios foram comunicados e como as devolutivas foram realizadas…"></textarea>
+    </div>
+    <div class="questao-block">
+      <div class="questao-label"><span class="questao-num">8</span>A recuperação contínua foi ofertada como processo ao longo do bimestre? Quais estratégias de recomposição foram implementadas para alunos com dificuldade?</div>
+      <div class="questao-hint">A recuperação contínua é direito do aluno e obrigação institucional (LDB art. 24, inciso V, alínea e).</div>
+      <textarea class="questao-textarea" id="q8" placeholder="Registre as estratégias de recuperação contínua e sua efetividade…"></textarea>
+    </div>
+    <div class="questao-block">
+      <div class="questao-label"><span class="questao-num">9</span><span style="background:var(--purple-bg);color:var(--purple);border:1px solid #c5b4fc;border-radius:20px;padding:2px 8px;font-size:10px">💜 Inovação</span>&nbsp;Avaliação para a Equidade — Alunos com NEE, defasagem ou vulnerabilidade tiveram suas especificidades consideradas?</div>
+      <div class="questao-hint">LDBEN art. 59 e Política Nacional de Educação Especial na Perspectiva Inclusiva (2008).</div>
+      <textarea class="questao-textarea" id="q9" placeholder="Registre como a equidade foi considerada e quais adaptações foram realizadas…"></textarea>
+    </div>
+  </div>
+</div>
+
+<div class="conselho-section">
+  <div class="conselho-section-header">
+    <span class="conselho-section-icon">🌡️</span>
+    <span class="conselho-section-title">3. Termômetro da Turma por Disciplina</span>
+    <span class="conselho-section-sub">Diagnóstico qualitativo rápido do colegiado</span>
+  </div>
+  <div class="conselho-section-body">
+    <p style="font-size:12px;color:var(--text2);margin-bottom:14px;line-height:1.6">Para cada disciplina, o colegiado indica o nível geral de aprendizagem da turma. Este diagnóstico qualitativo complementa as notas e é integrado ao texto da ata.</p>
+    <div class="termometro-grid" id="termometroGrid">
+      <div style="color:var(--muted);font-size:12px;font-style:italic">Processe os dados da turma (aba Importar) para gerar o termômetro por disciplina.</div>
+    </div>
+    <div class="questao-block" style="margin-top:16px">
+      <div class="questao-label"><span class="questao-num">10</span>Com base no termômetro acima, quais disciplinas demandam atenção coletiva? Quais hipóteses o grupo levanta?</div>
+      <textarea class="questao-textarea" id="q10" placeholder="Registre a análise coletiva sobre o termômetro…"></textarea>
+    </div>
+  </div>
+</div>
+
+<div class="conselho-section">
+  <div class="conselho-section-header">
+    <span class="conselho-section-icon">💡</span>
+    <span class="conselho-section-title">4. Socialização de Boas Práticas</span>
+    <span class="conselho-section-sub">O conselho como espaço formativo</span>
+  </div>
+  <div class="conselho-section-body">
+    <div class="questao-block">
+      <div class="questao-label"><span class="questao-num">11</span>Quais práticas pedagógicas geraram resultados positivos neste bimestre e merecem ser compartilhadas com o colegiado?</div>
+      <div class="questao-hint">Descreva a estratégia, a disciplina, o contexto e o impacto observado nos alunos.</div>
+      <textarea class="questao-textarea" id="q11" placeholder="Registre as boas práticas identificadas e socializadas…"></textarea>
+    </div>
+    <div class="questao-block">
+      <div class="questao-label"><span class="questao-num">12</span>Quais práticas não funcionaram como esperado? O que o colegiado aprendeu e o que será diferente no próximo bimestre?</div>
+      <div class="questao-hint">A honestidade pedagógica coletiva é o motor da melhoria contínua.</div>
+      <textarea class="questao-textarea" id="q12" placeholder="Registre as reflexões sobre práticas que precisam ser revisadas…"></textarea>
+    </div>
+    <div class="questao-block">
+      <div class="questao-label"><span class="questao-num">13</span>Há demandas de formação continuada identificadas a partir deste conselho? Quais temas o colegiado sente necessidade de aprofundar nas ATPCs?</div>
+      <textarea class="questao-textarea" id="q13" placeholder="Registre as demandas formativas identificadas…"></textarea>
+    </div>
+  </div>
+</div>
+
+<div class="conselho-section">
+  <div class="conselho-section-header">
+    <span class="conselho-section-icon">✅</span>
+    <span class="conselho-section-title">5. Encaminhamentos e Compromissos</span>
+    <span class="conselho-section-sub">Poder deliberativo do Conselho — responsável + prazo obrigatórios</span>
+  </div>
+  <div class="conselho-section-body">
+    <p style="font-size:12px;color:var(--text2);margin-bottom:14px;line-height:1.6">Encaminhamentos sem responsável identificado e prazo definido não têm força deliberativa. Cada compromisso gera uma linha na ata.</p>
+    <div class="enc-list" id="encList"></div>
+    <div class="btn-row" style="margin-top:12px">
+      <button class="btn btn-ghost" onclick="addEnc()">+ Adicionar Encaminhamento</button>
+    </div>
+    <div class="questao-block" style="margin-top:18px">
+      <div class="questao-label"><span class="questao-num" style="background:var(--amber-bg);color:var(--amber);border-color:var(--amber-border)">★</span>Conclusão Geral do Conselho de Classe</div>
+      <div class="questao-hint">Síntese deliberativa: principais decisões, perspectivas para o próximo bimestre e posicionamento institucional.</div>
+      <textarea class="questao-textarea" id="qConclusao" style="min-height:96px" placeholder="Registre a conclusão geral e o posicionamento deliberativo do colegiado…"></textarea>
+    </div>
+    <div class="sugestao-block">
+      <div class="sug-label">💜 Observação Livre / Registro Adicional</div>
+      <textarea id="qSugestao" placeholder="Espaço aberto para qualquer registro que o colegiado considere relevante e que não foi contemplado nas seções acima…"></textarea>
+    </div>
+  </div>
+</div>
+
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:32px;align-items:center">
+  <button class="btn btn-primary" style="font-size:14px;padding:12px 28px;gap:8px" onclick="gerarAta()">📄 Gerar Ata do Conselho</button>
+  <button class="btn btn-ghost" onclick="limparConselho()">↺ Limpar Formulário</button>
+  <span style="font-size:11px;color:var(--muted);margin-left:4px">A ata gerada inclui dados do dashboard + todas as respostas do colegiado</span>
+</div>
+
+</div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════
+let S = {
+  turma: '', bim: 1, totalAulas: 42, freqMin: 75,
+  alunos: [],
+  history: {},
+  disciplinas: [],   // [{ label: string, aulas: number|null }]
+  discMode: 'auto',
+  manualDiscs: []
+};
+
+let sortCol = null, sortDir = 1;
+
+// ═══════════════════════════════════════════════════
+// DISC MODE
+// ═══════════════════════════════════════════════════
+function setDiscMode(mode) {
+  S.discMode = mode;
+  document.querySelectorAll('.tab-mode-btn').forEach((b, i) => b.classList.toggle('active', (i===0&&mode==='auto')||(i===1&&mode==='manual')));
+  document.getElementById('discAutoArea').style.display   = mode === 'auto'   ? '' : 'none';
+  document.getElementById('discManualArea').style.display = mode === 'manual' ? '' : 'none';
+}
+
+function addDiscManual() {
+  const inp = document.getElementById('discAddInput');
+  const val = inp.value.trim();
+  if (!val) return;
+  if (!S.manualDiscs.includes(val)) {
+    S.manualDiscs.push(val);
+    renderDiscTags();
+  }
+  inp.value = '';
+}
+
+function removeDiscManual(label) {
+  S.manualDiscs = S.manualDiscs.filter(d => d !== label);
+  renderDiscTags();
+}
+
+function renderDiscTags() {
+  document.getElementById('discTagList').innerHTML = S.manualDiscs.map(d =>
+    `<span class="disc-tag">${d}<span class="rm" onclick="removeDiscManual('${d.replace(/'/g,"\\'")}')">×</span></span>`
+  ).join('');
+}
+
+// ═══════════════════════════════════════════════════
+// TABS
+// ═══════════════════════════════════════════════════
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => switchTab(t.dataset.tab)));
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.dataset.tab === name));
+  document.querySelectorAll('.panel').forEach(x => x.classList.toggle('active', x.id === 'panel-'+name));
+}
+
+// ═══════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════
+function notaCls(n) {
+  if (n === null || n === undefined) return 'nd';
+  if (n < 4) return 'red';
+  if (n < 6) return 'amber';
+  return 'green';
+}
+function notaCol(n) {
+  if (n === null || n === undefined) return 'var(--muted)';
+  if (n < 4) return 'var(--red)';
+  if (n < 6) return 'var(--amber)';
+  return 'var(--green)';
+}
+function freqCol(f) {
+  if (f === null || f === undefined) return 'var(--muted)';
+  if (f < S.freqMin) return 'var(--red)';
+  if (f < 85) return 'var(--amber)';
+  return 'var(--green)';
+}
+function initials(nome) {
+  return nome.trim().split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+}
+function getFlag(a) {
+  if (a.sit !== 'Ativo') return null;
+  const ns = a.notas.filter(n => n !== null);
+  const freqBaixa = a.freqGeral !== null && a.freqGeral < S.freqMin;
+  if (!ns.length && !freqBaixa) return 'ok';
+  const vermelhas = ns.filter(n => n < 4).length;
+  const amarelas  = ns.filter(n => n >= 4 && n < 6).length;
+  const verdes    = ns.filter(n => n >= 6).length;
+  if (freqBaixa || vermelhas >= 2 || (a.media !== null && a.media < 4)) return 'busca';
+  if (freqBaixa && !vermelhas) return 'freqbaixa';
+  if (amarelas >= 2 || (a.media !== null && a.media < 6)) return 'atencao';
+  if (a.media !== null && a.media >= 8 && verdes >= Math.max(3, Math.floor(ns.length * 0.6))) return 'destaque';
+  return 'ok';
+}
+function hasFreqBaixa(a) {
+  return a.sit === 'Ativo' && a.freqGeral !== null && a.freqGeral < S.freqMin;
+}
+function flagChip(f) {
+  const m = {
+    busca:     `<span class="flag flag-busca">🚨 Busca Ativa</span>`,
+    freqbaixa: `<span class="flag flag-busca">📅 Freq. Baixa</span>`,
+    atencao:   `<span class="flag flag-atencao">⚠️ Atenção</span>`,
+    ok:        `<span class="flag flag-ok">📘 Adequado</span>`,
+    destaque:  `<span class="flag flag-destaque">⭐ Destaque</span>`,
+  };
+  return m[f] || '';
+}
+function avatarStyle(flag) {
+  const m = {
+    busca:     'background:#fee2e2;color:#c92a2a',
+    freqbaixa: 'background:#fee2e2;color:#c92a2a',
+    atencao:   'background:#fff9db;color:#e67700',
+    ok:        'background:#eef2ff;color:#3b5bdb',
+    destaque:  'background:#ebfbee;color:#2f9e44',
+  };
+  return m[flag] || 'background:#f0f2f5;color:#8c91ab';
+}
+
+// ═══════════════════════════════════════════════════
+// DYNAMIC PARSER — detecção automática de disciplinas
+// ═══════════════════════════════════════════════════
+
+/*
+  Estratégia de detecção automática:
+  1. Lê o cabeçalho (linhas antes do primeiro aluno) para identificar disciplinas
+  2. Mapeia colunas M/F para cada disciplina
+  3. Extrai dados de cada aluno seguindo a sequência de colunas
+
+  Fallback: se não detectar cabeçalho, usa agrupamento de 3 (M F AC) como antes.
+*/
+
+// ── Situações de alunos ──
+const SIT_VARIANTS = {
+  'Ativo':true,'Ativa':true,'Transferido':true,'Transferida':true,
+  'Remanejamento':true,'Remanejada':true,'Remanejado':true,'Baixa-Transf':true
+};
+
+function normalizeSit(s) {
+  if (s === 'Ativo' || s === 'Ativa') return 'Ativo';
+  if (s === 'Transferido' || s === 'Transferida') return 'Transferido';
+  if (s === 'Remanejamento' || s === 'Remanejado' || s === 'Remanejada') return 'Remanejamento';
+  if (s === 'Baixa-Transf') return 'Baixa/Transf.';
+  return s;
+}
+
+function isSitToken(tok) { return !!SIT_VARIANTS[tok]; }
+function isNumOrDash(tok) { return tok === '-' || /^\d+(\.\d+)?$/.test(tok); }
+
+// ── Disciplinas multi-palavra conhecidas (ordem importa — mais específicas primeiro) ──
+// Cada entrada: [regex-no-texto-uppercase, label-amigável]
+const DISC_PATTERNS = [
+  [/CARREIRA\s+E\s+COMPET[EÊ]NCIAS\s+PARA\s+O\s+MERCADO\s+DE\s+TRABALHO/g,          'Carreira e Competências'],
+  [/INTELIG[EÊ]NCIA\s+ARTIFICIAL/g,                                                   'Inteligência Artificial'],
+  [/MODELAGEM\s+E\s+DESENVOLVIMENTO\s+DE\s+BANCO\s+DE\s+DADOS/g,                      'Modelagem BD'],
+  [/PROCESSOS\s+DE\s+DESENVOLVIMENTO\s+DE\s+SOFTWARE\s+E\s+METODOLOGIAS?\s+[AÁ]GEIS/g,'Proc.Desenv.Software'],
+  [/REDES\s+DE\s+COMPUTADORES\s+E\s+SEGURAN[CÇ]A\s+DA\s+INFORMA[CÇ][AÃ]O\s+NA\s+NUVEM/g,'Redes e Seg.Cloud'],
+  [/PROGRAMA[CÇ][AÃ]O\s+BACK-\s*END/g,                                               'Prog.Back-End'],
+  [/PROGRAMA[CÇ][AÃ]O\s+FRONT[-\s]END/g,                                              'Prog.Front-End'],
+  [/PROGRAMA[CÇ][AÃ]O\s+MOBILE/g,                                                     'Prog.Mobile'],
+  [/VERSIONAMENTO\s+DE\s+C[OÓ]DIGO\s+E\s+SISTEMAS\s+DE\s+MENSAGERIA/g,               'Versionamento'],
+  [/L[OÓ]GICA\s+E\s+LINGUAGEM\s+DE\s+PROGRAMA[CÇ][AÃ]O/g,                           'Lógica e Ling.Prog.'],
+  [/PROJETO\s+MULTIDISCIPLINAR/g,                                                       'Proj.Multidisciplinar'],
+  [/PROJETO\s+DE\s+VIDA/g,                                                              'Proj.Vida'],
+  [/EDUCA[CÇ][AÃ]O\s+F[IÍ]SICA/g,                                                     'Ed.Física'],
+  [/L[IÍ]NGUA\s+INGLESA/g,                                                             'L.Inglesa'],
+  [/L[IÍ]NGUA\s+PORTUGUESA/g,                                                          'L.Portuguesa'],
+  [/BIOLOGIA/g,        'Biologia'],
+  [/F[IÍ]SICA/g,       'Física'],
+  [/GEOGRAFIA/g,       'Geografia'],
+  [/HIST[OÓ]RIA/g,     'História'],
+  [/MATEM[AÁ]TICA/g,   'Matemática'],
+  [/QU[IÍ]MICA/g,      'Química'],
+  [/SOCIOLOGIA/g,      'Sociologia'],
+  [/FILOSOFIA/g,       'Filosofia'],
+  [/ESPANHOL/g,        'L.Espanhol'],
+  [/PROGRAMA[CÇ][AÃ]O/g,'Programação'],
+];
+
+// Tokens de cabeçalho que devem ser ignorados durante parse de nomes
+const HEADER_SKIP = new Set([
+  'ALUNO','SIT','M','F','AC','TF','FRE','AN','FREA','AULAS','DADAS','TOTAL',
+  'ENSINO','NOVO','MEDIO','MÉDIO','SERIE','SÉRIE','INTEGRAL','ANO','LETIVO',
+  'DIRETORIA','ESCOLA','TIPO','FECHAMENTO','CONSELHO','PRIMEIRO','SEGUNDO',
+  'TERCEIRO','QUARTO','BIMESTRE','SEMESTRE','TURMA','HABILITAÇÃO','HABILITACAO',
+  'PROFISSIONAL','REGISTRO','CONTROLE','RENDIMENTO','ESCOLAR','LEGENDA',
+  'MENÇÃO','MENCAO','CORRESPONDE','RESULTADO','INFORMADO','FECHAMENTO',
+  'ENGAJAMENTO','SATISFATORIO','SATISFATÓRIO','PARCIAL','FREQUÊNCIA','FREQUENCIA',
+  'AUSENCIA','AUSÊNCIA','COMPENSADA','ELETIVA','ELETIVAS','SOMA','TODAS',
+  'TOTAL','AULAS','DADAS','ELETIVA',
+  // Fragmentos de disciplinas multi-palavra (para não virar parte de nome)
+  'CARREIRA','COMPETENCIAS','COMPETÊNCIAS','MERCADO','TRABALHO',
+  'INTELIGENCIA','INTELIGÊNCIA','ARTIFICIAL',
+  'MODELAGEM','DESENVOLVIMENTO','BANCO','DADOS',
+  'PROCESSOS','SOFTWARE','METODOLOGIAS','AGEIS','ÁGEIS',
+  'REDES','COMPUTADORES','SEGURANÇA','SEGURANCA','INFORMACAO','INFORMAÇÃO','NUVEM',
+  'PROGRAMACAO','PROGRAMAÇÃO','BACK','END','FRONT','MOBILE',
+  'VERSIONAMENTO','CODIGO','CÓDIGO','SISTEMAS','MENSAGERIA',
+  'LOGICA','LÓGICA','LINGUAGEM',
+  'PROJETO','MULTIDISCIPLINAR','VIDA',
+  'EDUCACAO','EDUCAÇÃO','FISICA','FÍSICA',
+  'LINGUA','LÍNGUA','INGLESA','PORTUGUESA',
+  'BIOLOGIA','FISICA','FÍSICA','GEOGRAFIA','HISTORIA','HISTÓRIA',
+  'MATEMATICA','MATEMÁTICA','QUIMICA','QUÍMICA','SOCIOLOGIA','FILOSOFIA',
+  'ESPANHOL','FRANCES','INGLÊS','INGLES',
+  'RAFFAEL', // nome do professor que aparece no cabeçalho do PDF
+  'RAFFAEL','JO','PROFESSOR','SUL','SIMIONI','SOBRINHO',
+]);
+
+function isNameToken(tok) {
+  if (HEADER_SKIP.has(tok.toUpperCase())) return false;
+  if (SIT_VARIANTS[tok]) return false;
+  // Aceita apenas tokens alfabéticos (com acentos/hífens/apóstrofos)
+  return /^[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ'-]{1,}$/.test(tok);
+}
+
+// ── Detecção de disciplinas no texto bruto ──
+function detectDisciplinas(text) {
+  const upper = text.toUpperCase()
+    .replace(/Ç/g,'Ç').replace(/Ã/g,'Ã').replace(/Õ/g,'Õ')
+    .replace(/[ÁÀÂ]/g,'A').replace(/[ÉÈÊ]/g,'E').replace(/[ÍÌ]/g,'I')
+    .replace(/[ÓÒÔ]/g,'O').replace(/[ÚÙ]/g,'U');
+
+  // Normaliza para facilitar matching
+  const norm = text.toUpperCase();
+
+  const found = [];
+  const usedRanges = [];
+
+  for (const [pat, label] of DISC_PATTERNS) {
+    pat.lastIndex = 0;
+    let m;
+    while ((m = pat.exec(norm)) !== null) {
+      const start = m.index, end = m.index + m[0].length;
+      // Evita duplicatas por sobreposição de range
+      const overlap = usedRanges.some(([s,e]) => start < e && end > s);
+      if (!overlap) {
+        found.push({ start, label });
+        usedRanges.push([start, end]);
+      }
+    }
+  }
+
+  // Ordena pela posição de aparição (mantém ordem do cabeçalho)
+  found.sort((a,b) => a.start - b.start);
+
+  // Desduplica por label
+  const seen = new Set();
+  return found.filter(f => {
+    if (seen.has(f.label)) return false;
+    seen.add(f.label);
+    return true;
+  }).map(f => f.label);
+}
+
+function parseRaw(raw) {
+  const freqMin = parseInt(document.getElementById('inFreqMin').value) || 75;
+  S.freqMin = freqMin;
+  const log = [];
+
+  // Pré-processamento
+  let text = raw
+    .replace(/\r\n/g, '\n').replace(/\r/g, '\n')
+    .replace(/Baixa\s*-\s*\n\s*Transfer[eê]ncia/gi, 'Baixa-Transf')
+    .replace(/Baixa\s*-\s*Transfer[eê]ncia/gi, 'Baixa-Transf')
+    .replace(/\bTransferida\b/g, 'Transferido')
+    .replace(/\bAtiva\b/g, 'Ativo')
+    .replace(/\bRemanejada\b/g, 'Remanejamento')
+    .replace(/\bRemanejado\b/g, 'Remanejamento');
+
+  // ── Extrair "Aulas Dadas: X" por disciplina (ignora linha "Total de Aulas Dadas") ──
+  const _todasAulas = [...text.matchAll(/Aulas\s+Dadas\s*:\s*(\d+)/gi)];
+  const aulasDadasRaw = _todasAulas
+    .filter(m => !/Total\s+de\s+/i.test(text.slice(Math.max(0, m.index - 25), m.index)))
+    .map(m => parseInt(m[1]));
+  const somaAulasReais = aulasDadasRaw.reduce((a,b)=>a+b,0);
+
+  // ── Determinar disciplinas ──
+  let discs = [];
+
+  if (S.discMode === 'manual' && S.manualDiscs.length > 0) {
+    discs = S.manualDiscs.map(d => ({ label: d }));
+    log.push(`📌 Modo manual: ${discs.length} disciplina(s) configurada(s)`);
+  } else {
+    // Tentativa 1: detectar do cabeçalho com patterns multi-palavra
+    const detected = detectDisciplinas(text);
+    if (detected.length >= 1) {
+      discs = detected.map(d => ({ label: d }));
+      log.push(`🔍 Auto-detecção: ${discs.length} disciplina(s) identificada(s) no cabeçalho`);
+    } else {
+      // Fallback: não sabe quantas disciplinas → usa grupos de 3 e conta pelas notas
+      log.push(`⚠️ Cabeçalho não detectado. Usando extração por agrupamento.`);
+      discs = null; // será determinado após parse
+    }
+  }
+
+  const NDISCS_KNOWN = discs ? discs.length : null;
+
+  // Tokenizar
+  const tokens = text.split(/[\s\t]+/).map(t => t.trim()).filter(t => t.length > 0);
+
+  const alunos = [];
+  let i = 0;
+  const n = tokens.length;
+
+  while (i < n) {
+    if (HEADER_SKIP.has(tokens[i].toUpperCase()) || /^\d{4,}$/.test(tokens[i])) { i++; continue; }
+    if (['M','F','AC','TF','FRE','AN','FRE(','FT','AN('].includes(tokens[i].toUpperCase())) { i++; continue; }
+    if (!isNameToken(tokens[i])) { i++; continue; }
+
+    let nameTokens = [];
+    let j = i;
+    while (j < n && isNameToken(tokens[j]) && !isSitToken(tokens[j])) {
+      nameTokens.push(tokens[j]);
+      j++;
+    }
+    if (nameTokens.length === 0) { i++; continue; }
+    if (j >= n || !isSitToken(tokens[j])) { i++; continue; }
+
+    const nome = nameTokens.join(' ');
+    const sit = normalizeSit(tokens[j]);
+    j++;
+
+    // Coleta dados numéricos — cada disciplina tem 3 colunas: M F AC
+    const dataTokens = [];
+    let k = j;
+    while (k < n) {
+      const tok = tokens[k];
+      if (isNumOrDash(tok)) {
+        dataTokens.push(tok);
+        k++;
+      } else if (tok === '%' || tok.endsWith('%')) {
+        const pct = parseInt(tok);
+        if (!isNaN(pct)) dataTokens.push(String(pct));
+        k++;
+      } else {
+        const upTok = tok.toUpperCase();
+        // Ignora tokens de cabeçalho de coluna (M, F, AC, TF, FRE, AN, etc.)
+        if (/^[A-Z]{1,4}$/.test(upTok) && !isSitToken(tok)) { k++; continue; }
+        if (/^\d+%$/.test(tok)) { dataTokens.push(tok.replace('%','')); k++; continue; }
+        break;
+      }
+    }
+
+    // Determina quantidade de disciplinas se não conhecida
+    let NDISCS = NDISCS_KNOWN;
+    if (NDISCS === null) {
+      // Estima: (dataTokens.length - 2 últimos que são TF e %) / 3
+      const estTotal = Math.max(0, dataTokens.length - 2);
+      NDISCS = Math.floor(estTotal / 3);
+      if (NDISCS < 1) NDISCS = 1;
+    }
+
+    const notas = [];
+    const faltas = [];   // faltas brutas (F)
+    const ausComp = [];  // ausências compensadas (AC)
+    for (let d = 0; d < NDISCS; d++) {
+      const idx = d * 3;
+      const mRaw = dataTokens[idx];
+      const fRaw = dataTokens[idx+1];
+      const acRaw = dataTokens[idx+2];
+      if (mRaw === undefined || mRaw === '-') {
+        notas.push(null); faltas.push(0); ausComp.push(0);
+      } else {
+        const m = parseFloat(mRaw);
+        notas.push(isNaN(m) ? null : m);
+        const f = parseInt(fRaw);
+        faltas.push(isNaN(f) ? 0 : Math.max(0, f));
+        const ac = parseInt(acRaw);
+        ausComp.push(isNaN(ac) ? 0 : Math.max(0, ac));
+      }
+    }
+
+    // Frequência geral — usa faltas líquidas (F − AC) por disciplina
+    let freqGeral = null;
+    // Primeiro tenta ler do percentual que vem no final dos dataTokens (coluna TF/Fre%)
+    for (let dk = dataTokens.length-1; dk >= Math.max(0, dataTokens.length-4); dk--) {
+      const v = parseInt(dataTokens[dk]);
+      if (!isNaN(v) && v >= 0 && v <= 100) { freqGeral = v; break; }
+    }
+    if (freqGeral === 0 || freqGeral === null) {
+      // Calcula: soma faltas líquidas / total aulas reais do PDF ou campo configurado
+      const faltasLiq = faltas.reduce((a,b)=>a+b,0) - ausComp.reduce((a,b)=>a+b,0);
+      const aulasTotais = somaAulasReais > 0 ? somaAulasReais : (parseInt(document.getElementById('inAulas').value) || 42);
+      if (aulasTotais > 0) freqGeral = Math.max(0, Math.round((1 - Math.max(0,faltasLiq)/aulasTotais)*100));
+    }
+
+    const ns = notas.filter(n => n !== null);
+    const media = ns.length ? parseFloat((ns.reduce((a,b)=>a+b,0)/ns.length).toFixed(2)) : null;
+
+    const freqAlert = freqGeral !== null && freqGeral < (parseInt(document.getElementById('inFreqMin').value)||75);
+
+    alunos.push({ nome, sit, notas, faltas, ausComp, freqGeral, media, freqAlert });
+    log.push(`✓ ${nome} [${sit}]${freqAlert?' ⚠️ FREQ:'+freqGeral+'%':''} — ${ns.length} nota(s) · freq ${freqGeral !== null ? freqGeral+'%' : 'calc.'} · AC total: ${ausComp.reduce((a,b)=>a+b,0)}`);
+
+    // Se discs ainda não definido, cria placeholders
+    if (discs === null) {
+      discs = notas.map((_, di) => ({ label: `Disc.${di+1}` }));
+    }
+
+    i = k;
+  }
+
+  // Garante que disciplinas e notas tenham mesmo comprimento
+  if (discs && alunos.length > 0) {
+    const maxNotas = Math.max(...alunos.map(a => a.notas.length));
+    while (discs.length < maxNotas) discs.push({ label: `Disc.${discs.length+1}`, aulas: null });
+    alunos.forEach(a => {
+      while (a.notas.length < discs.length) { a.notas.push(null); a.faltas.push(0); a.ausComp.push(0); }
+    });
+  }
+
+  // ── Atribui "Aulas Dadas" por disciplina (já extraídas no início) ──
+  if (discs && discs.length > 0 && aulasDadasRaw.length > 0) {
+    log.push(`📅 Aulas Dadas por disciplina: [${aulasDadasRaw.join(', ')}]`);
+    discs.forEach((d, i) => {
+      d.aulas = aulasDadasRaw[i] !== undefined ? aulasDadasRaw[i] : null;
+    });
+  }
+
+  return { alunos, log, discs: discs || [] };
+}
+
+// ═══════════════════════════════════════════════════
+// PROCESS
+// ═══════════════════════════════════════════════════
+let cPizza, cBar;
+
+// ── PDF Upload via PDF.js ──
+async function handlePdfUpload(input) {
+  const file = input.files[0];
+  if (!file) return;
+  document.getElementById('pdfFileName').textContent = file.name;
+  document.getElementById('pdfLoadingMsg').style.display = 'block';
+  document.getElementById('dataIn').value = '';
+
+  try {
+    if (typeof pdfjsLib === 'undefined') {
+      throw new Error('PDF.js não carregou. Verifique sua conexão e tente novamente.');
+    }
+    const arrayBuffer = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+    let fullText = '';
+    for (let p = 1; p <= pdf.numPages; p++) {
+      const page = await pdf.getPage(p);
+      const content = await page.getTextContent();
+      // Reconstrói o texto mantendo espaços entre itens
+      let lastY = null;
+      let lineText = '';
+      for (const item of content.items) {
+        if (lastY !== null && Math.abs(item.transform[5] - lastY) > 5) {
+          fullText += lineText.trim() + '\n';
+          lineText = '';
+        }
+        lineText += item.str + ' ';
+        lastY = item.transform[5];
+      }
+      if (lineText.trim()) fullText += lineText.trim() + '\n';
+    }
+    document.getElementById('dataIn').value = fullText.trim();
+    document.getElementById('pdfLoadingMsg').style.display = 'none';
+    showMsg(`✅ PDF carregado: ${pdf.numPages} página(s) extraída(s). Clique em "Processar" para gerar os dashboards.`, 'ok');
+  } catch (e) {
+    document.getElementById('pdfLoadingMsg').style.display = 'none';
+    showMsg(`❌ Erro ao ler PDF: ${e.message}`, 'err');
+  }
+  // Limpa o input para permitir reenvio do mesmo arquivo
+  input.value = '';
+}
+
+function processData() {
+  const raw = document.getElementById('dataIn').value.trim();
+  if (!raw) { showMsg('Cole os dados do PDF antes de continuar.','err'); return; }
+
+  S.turma      = document.getElementById('inTurma').value.trim() || 'Turma';
+  S.bim        = parseInt(document.getElementById('inBim').value);
+  S.totalAulas = parseInt(document.getElementById('inAulas').value) || 42;
+  S.freqMin    = parseInt(document.getElementById('inFreqMin').value) || 75;
+
+  const { alunos, log, discs } = parseRaw(raw);
+
+  if (!alunos.length) {
+    showMsg('Nenhum aluno identificado. Verifique se o texto está correto.','err');
+    document.getElementById('parseLog').style.display = 'block';
+    document.getElementById('parseLog').textContent = 'Tokens lidos:\n' + raw.split(/\s+/).slice(0,50).join(' | ');
+    return;
+  }
+
+  S.alunos     = alunos;
+  S.history[S.bim] = alunos;
+  S.disciplinas = discs;
+
+  // Mostrar disciplinas detectadas na aba de importação
+  if (S.discMode === 'auto') {
+    document.getElementById('discAutoArea').innerHTML = `
+      <div class="code-hint" style="background:var(--green-bg);border-color:var(--green-border);border-left-color:var(--green);color:#145c25">
+        <strong>✅ ${discs.length} disciplina(s) detectada(s):</strong><br>
+        <div class="disc-badges" style="margin-top:6px">${discs.map(d=>`<span class="disc-badge">${d.label}</span>`).join('')}</div>
+      </div>`;
+  }
+
+  const ativos = alunos.filter(a => a.sit === 'Ativo');
+  const freqBaixaCount = ativos.filter(a => a.freqAlert).length;
+
+  document.getElementById('turmaLabel').textContent = S.turma + ' · ' + S.bim + 'º Bim';
+  document.getElementById('headerPills').innerHTML = `
+    <span class="pill pill-blue">${ativos.length} ativos</span>
+    <span class="pill pill-red">${ativos.filter(a=>getFlag(a)==='busca').length} busca ativa</span>
+    ${freqBaixaCount ? `<span class="pill pill-red">📅 ${freqBaixaCount} freq &lt;${S.freqMin}%</span>` : ''}
+  `;
+
+  const logEl = document.getElementById('parseLog');
+  logEl.style.display = 'block';
+  logEl.textContent = log.join('\n');
+
+  showMsg(`✅ ${alunos.length} aluno(s) processado(s) — ${discs.length} disciplina(s) — ${freqBaixaCount ? freqBaixaCount+' com freq. abaixo de '+S.freqMin+'%' : 'frequência regular'}.`, 'ok');
+  renderAll();
+  setTimeout(() => switchTab('overview'), 500);
+}
+
+function showMsg(txt, cls) {
+  const el = document.getElementById('importMsg');
+  el.textContent = txt;
+  el.className = 'msg ' + cls;
+}
+
+function clearAll() {
+  document.getElementById('dataIn').value = '';
+  document.getElementById('importMsg').className = 'msg';
+  document.getElementById('importMsg').textContent = '';
+  document.getElementById('parseLog').style.display = 'none';
+  document.getElementById('parseLog').textContent = '';
+  document.getElementById('discAutoArea').innerHTML = `<div class="notice-box">⚡ As disciplinas serão extraídas automaticamente do cabeçalho do PDF. Após processar, elas aparecerão listadas aqui para confirmação.</div>`;
+}
+
+// ── DEMO ──
+function loadDemo() {
+  document.getElementById('inTurma').value = '6º Ano A — Anos Finais';
+  document.getElementById('inBim').value = '1';
+  document.getElementById('inAulas').value = '42';
+  document.getElementById('inFreqMin').value = '75';
+  setDiscMode('auto');
+  document.getElementById('dataIn').value = `ARTE CIENCIAS EDUCACAO FISICA GEOGRAFIA HISTORIA LINGUA INGLESA LINGUA PORTUGUESA MATEMATICA OE-LP OE-MAT PROJETO VIDA RED LEITURA
+ALEF MELO CONCEIÇÃO Ativo 6 4 0 7 2 0 8 0 0 7 1 0 6 0 0 5 2 0 7 3 0 - - - - - - - - - - - - 6 86%
+ANA MARIA JOÃO MANUEL Ativo 7 0 0 8 0 0 9 0 0 8 1 0 7 0 0 8 0 0 8 1 0 - - - - - - - - - - - - 2 95%
+ANNA JÚLIA ROQUE DOS SANTOS Ativo 7 2 0 6 1 0 8 0 0 7 2 0 7 2 0 6 1 0 8 2 0 - - - - - - - - - - - - 8 81%
+ARTHUR MANOEL SILVA DOS ANJOS Ativo 6 0 0 7 0 0 8 0 0 8 0 0 7 0 0 8 0 0 8 0 0 - - - - - - - - - - - - 0 100%
+BRUNA PRADO FREITAS Ativo 8 0 0 9 0 0 9 0 0 8 0 0 9 1 0 8 0 0 9 1 0 - - - - - - - - - - - - 2 95%
+CARLOS DANIEL CORREIA Ativo 4 2 0 3 4 0 5 2 0 4 3 0 5 4 0 4 2 0 5 4 0 - - - - - - - - - - - - 15 64%
+CHRISTIAN MIGUEL TADDEI Ativo 6 0 0 7 0 0 7 0 0 6 0 0 7 0 0 7 0 0 7 0 0 - - - - - - - - - - - - 0 100%
+DAVI LUCAS DE LIMA SILVA Ativo - 18 0 3 12 0 - 15 0 4 10 0 - 18 0 3 15 0 5 11 0 - - - - - - - - - - - - 79 0%
+DAVI VIEIRA FRANCO Ativo 6 0 0 7 0 0 8 0 0 8 0 0 7 0 0 8 0 0 8 0 0 - - - - - - - - - - - - 0 100%
+EDUARDO KEVIN LINO FERREIRA Ativo 5 8 0 4 6 0 6 4 0 5 5 0 5 8 0 5 4 0 5 8 0 - - - - - - - - - - - - 29 69%
+EMILLY BENTO SILVA Ativo 6 2 0 6 1 0 7 0 0 6 2 0 7 2 0 5 0 0 6 2 0 - - - - - - - - - - - - 9 79%
+EMILLY SOFIA CARDOSO GOMES Ativo 3 4 0 4 3 0 5 2 0 4 4 0 4 3 0 5 3 0 5 3 0 - - - - - - - - - - - - 19 55%
+JOÃO LUCCA LORENZON BORGES Ativo 8 4 0 7 2 0 8 0 0 8 3 0 8 4 0 8 0 0 8 4 0 - - - - - - - - - - - - 13 69%
+JOVITO CONCEIÇÃO DOS SANTOS Ativo 5 2 0 5 1 0 6 1 0 5 2 0 5 1 0 5 1 0 5 2 0 - - - - - - - - - - - - 10 76%
+JULIANA CARRATE DO NASCIMENTO Ativo 8 2 0 9 0 0 9 1 0 8 1 0 8 2 0 8 1 0 8 2 0 - - - - - - - - - - - - 9 79%
+KAMILLY OLIVEIRA SOARES Ativo 4 2 0 4 1 0 5 1 0 5 2 0 4 1 0 5 1 0 4 2 0 - - - - - - - - - - - - 10 76%
+LAURA MENDES SALES Ativo 4 0 0 5 4 0 5 2 0 5 0 0 4 0 0 5 4 0 5 4 0 - - - - - - - - - - - - 14 67%
+LORENA MIRANDA ALVES DE SOUZA Ativo 8 0 0 7 1 0 8 0 0 7 0 0 8 0 0 8 1 0 8 1 0 - - - - - - - - - - - - 3 93%
+NICOLAS MIGUEL CAVALCANTI OLIVEIRA Ativo 3 10 0 4 8 0 4 5 0 3 9 0 3 10 0 5 5 0 5 5 0 - - - - - - - - - - - - 47 0%
+PEDRO LOPES MARQUES CRESPO Ativo 9 2 0 8 0 0 9 0 0 8 2 0 9 2 0 8 0 0 9 2 0 - - - - - - - - - - - - 8 81%
+RIHANNA MARTA SILVESTRE DE FRANCA Ativo 5 8 0 5 3 0 6 4 0 5 3 0 5 8 0 5 3 0 5 8 0 - - - - - - - - - - - - 27 64%
+SOPHIA APARECIDA SANTOS DE ALMEIDA Ativo 7 0 0 8 0 0 9 0 0 8 0 0 7 0 0 8 0 0 8 0 0 - - - - - - - - - - - - 0 100%
+TALITA BRITO SILVA Ativo 4 0 0 5 2 0 5 0 0 5 0 0 4 0 0 5 2 0 5 2 0 - - - - - - - - - - - - 6 86%
+YARA LIDIA CARVALHO PEREIRA Ativo 7 2 0 6 2 0 8 0 0 7 2 0 7 2 0 6 2 0 7 2 0 - - - - - - - - - - - - 12 71%
+JOÃO PEDRO PADILHA GUERESI Ativo 3 0 0 5 0 0 5 0 0 5 0 0 3 0 0 5 0 0 5 0 0 - - - - - - - - - - - - 0 100%`;
+  showMsg('✓ Dados de demonstração carregados. Clique em "Processar & Gerar Dashboards".','ok');
+}
+
+// ═══════════════════════════════════════════════════
+// RENDER ALL
+// ═══════════════════════════════════════════════════
+function renderAll() {
+  renderKPIs();
+  renderFreqAlert();
+  renderCharts();
+  renderFreqBars();
+  renderTableHeader();
+  renderTable();
+  renderRisco();
+  renderDestaque();
+  _renderTermometro();
+}
+
+function renderKPIs() {
+  const at = S.alunos.filter(a => a.sit === 'Ativo');
+  const busca   = at.filter(a => getFlag(a) === 'busca').length;
+  const atencao = at.filter(a => getFlag(a) === 'atencao').length;
+  const dest    = at.filter(a => getFlag(a) === 'destaque').length;
+  const medias  = at.map(a => a.media).filter(n => n !== null);
+  const mg      = medias.length ? (medias.reduce((a,b)=>a+b,0)/medias.length).toFixed(1) : '—';
+  const freqs   = at.map(a => a.freqGeral).filter(n => n !== null);
+  const fq      = freqs.length ? Math.round(freqs.reduce((a,b)=>a+b,0)/freqs.length) : null;
+  const fqBaixa = at.filter(a => a.freqGeral !== null && a.freqGeral < S.freqMin).length;
+  const transf  = S.alunos.filter(a => a.sit !== 'Ativo').length;
+
+  document.getElementById('kpiGrid').innerHTML = `
+    <div class="kpi" style="--kpi-color:var(--accent)">
+      <div class="kpi-label">Alunos Ativos</div>
+      <div class="kpi-value" style="color:var(--accent)">${at.length}</div>
+      <div class="kpi-sub">${transf} não-ativo(s)</div>
+    </div>
+    <div class="kpi" style="--kpi-color:var(--red)">
+      <div class="kpi-label">🚨 Busca Ativa</div>
+      <div class="kpi-value" style="color:var(--red)">${busca}</div>
+      <div class="kpi-sub">Ação imediata</div>
+    </div>
+    <div class="kpi" style="--kpi-color:var(--amber)">
+      <div class="kpi-label">⚠️ Atenção</div>
+      <div class="kpi-value" style="color:var(--amber)">${atencao}</div>
+      <div class="kpi-sub">Recomposição</div>
+    </div>
+    <div class="kpi" style="--kpi-color:var(--green)">
+      <div class="kpi-label">⭐ Destaques</div>
+      <div class="kpi-value" style="color:var(--green)">${dest}</div>
+      <div class="kpi-sub">Alto desempenho</div>
+    </div>
+    <div class="kpi" style="--kpi-color:${notaCol(parseFloat(mg))}">
+      <div class="kpi-label">Média Geral</div>
+      <div class="kpi-value" style="color:${notaCol(parseFloat(mg))}">${mg}</div>
+      <div class="kpi-sub">${S.disciplinas.length} disciplina(s)</div>
+    </div>
+    <div class="kpi" style="--kpi-color:${fqBaixa>0?'var(--red)':'var(--green)'}">
+      <div class="kpi-label">📅 Freq. &lt;${S.freqMin}%</div>
+      <div class="kpi-value" style="color:${fqBaixa>0?'var(--red)':'var(--green)'}">${fqBaixa}</div>
+      <div class="kpi-sub">Média: ${fq !== null ? fq+'%' : '—'}</div>
+    </div>
+  `;
+}
+
+function renderFreqAlert() {
+  const at = S.alunos.filter(a => a.sit === 'Ativo' && a.freqGeral !== null && a.freqGeral < S.freqMin);
+  const el = document.getElementById('freqAlertSection');
+  if (!at.length) { el.innerHTML = ''; return; }
+
+  at.sort((a,b) => a.freqGeral - b.freqGeral);
+
+  el.innerHTML = `
+    <div class="freq-summary-card">
+      <h3>🚨 ${at.length} aluno(s) com frequência abaixo de ${S.freqMin}% — Atenção Obrigatória</h3>
+      ${at.map(a => `
+        <div class="freq-aluno-row">
+          <div class="freq-aluno-name">${a.nome}</div>
+          <div style="flex:1;height:5px;background:#ffc9c9;border-radius:3px;overflow:hidden;max-width:100px">
+            <div style="height:100%;background:var(--red);width:${a.freqGeral}%;border-radius:3px"></div>
+          </div>
+          <div class="freq-aluno-pct">${a.freqGeral}%</div>
+          <div class="freq-aluno-badge">${S.freqMin - a.freqGeral}pp abaixo</div>
+        </div>`).join('')}
+    </div>`;
+}
+
+function renderCharts() {
+  const at = S.alunos.filter(a => a.sit === 'Ativo');
+  const fc = { busca:0, freqbaixa:0, atencao:0, ok:0, destaque:0 };
+  at.forEach(a => { const f = getFlag(a); if (f) fc[f]++; });
+
+  if (cPizza) cPizza.destroy();
+  cPizza = new Chart(document.getElementById('cPizza').getContext('2d'), {
+    type: 'doughnut',
+    data: {
+      labels: ['🚨 Busca Ativa','📅 Freq. Baixa','⚠️ Atenção','📘 Adequado','⭐ Destaque'],
+      datasets: [{
+        data: [fc.busca, fc.freqbaixa, fc.atencao, fc.ok, fc.destaque],
+        backgroundColor: ['#c92a2a','#e67700','#e67700','#3b5bdb','#2f9e44'],
+        borderWidth: 2, borderColor: '#fff'
+      }]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false, cutout:'65%',
+      plugins:{ legend:{ position:'bottom', labels:{ font:{size:10.5, family:'DM Sans'}, color:'#4a5270', padding:8 } } }
+    }
+  });
+
+  const discMedias = S.disciplinas.map((_, di) => {
+    const vals = at.map(a => a.notas[di]).filter(n => n !== null);
+    return vals.length ? parseFloat((vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1)) : null;
+  });
+
+  if (cBar) cBar.destroy();
+  cBar = new Chart(document.getElementById('cBar').getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels: S.disciplinas.map(d => d.label.length > 9 ? d.label.slice(0,9)+'.' : d.label),
+      datasets: [{
+        data: discMedias.map(m => m || 0),
+        backgroundColor: discMedias.map(m => m===null?'#e3e6ed': m<4?'#ffc9c9': m<6?'#ffec99':'#b2f2bb'),
+        borderColor: discMedias.map(m => m===null?'#cdd1dc': m<4?'#c92a2a': m<6?'#e67700':'#2f9e44'),
+        borderWidth: 1, borderRadius: 5,
+        label: 'Média'
+      }]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ display:false },
+        tooltip:{ callbacks:{
+          label: ctx => `Média: ${ctx.raw.toFixed(1)}`
+        }}
+      },
+      scales:{
+        x:{ ticks:{ color:'#8c91ab', font:{size:10, family:'DM Sans'} }, grid:{ display:false } },
+        y:{ min:0, max:10, ticks:{ stepSize:2, color:'#8c91ab', font:{size:10} }, grid:{ color:'#f0f2f5' } }
+      }
+    }
+  });
+}
+
+function renderFreqBars() {
+  const at = S.alunos.filter(a => a.sit === 'Ativo');
+  if (!at.length) { document.getElementById('freqBars').innerHTML = ''; return; }
+  const aulasTotaisGlobal = S.totalAulas;
+  let html = '<div class="freq-grid">';
+  S.disciplinas.forEach((disc, di) => {
+    // Usa aulas da própria disciplina; se 0 ou ausente, pula (sem aulas = sem frequência)
+    const aulasDaDisc = (disc.aulas !== null && disc.aulas !== undefined) ? disc.aulas : null;
+    if (aulasDaDisc === 0) {
+      html += `<div class="freq-item">
+        <div class="freq-name" title="${disc.label}">${disc.label}</div>
+        <div class="freq-track"><div class="freq-fill" style="width:0%;background:var(--muted)"></div></div>
+        <div class="freq-pct" style="color:var(--muted)">—</div>
+      </div>`;
+      return;
+    }
+    const base = aulasDaDisc || Math.round(aulasTotaisGlobal / Math.max(1, S.disciplinas.length));
+    const faltasArr = at.map(a => Math.max(0, (a.faltas[di] || 0) - (a.ausComp[di] || 0)));
+    const faltasMed = faltasArr.reduce((a,b)=>a+b,0) / at.length;
+    const freq = base > 0 ? Math.max(0, Math.round((1 - faltasMed / base) * 100)) : null;
+    const col = freqCol(freq);
+    html += `<div class="freq-item">
+      <div class="freq-name" title="${disc.label} (${base} aulas)">${disc.label}</div>
+      <div class="freq-track"><div class="freq-fill" style="width:${freq||0}%;background:${col}"></div></div>
+      <div class="freq-pct" style="color:${col}">${freq !== null ? freq+'%' : '—'}</div>
+    </div>`;
+  });
+  html += '</div>';
+  document.getElementById('freqBars').innerHTML = html;
+}
+
+// ── TABLE ──
+let tSortCol = null, tSortDir = 1;
+
+function renderTableHeader() {
+  const discThs = S.disciplinas.map((d, di) =>
+    `<th onclick="sortTable('nota_${di}')" title="${d.label}">${d.label.slice(0,7)}${d.label.length>7?'.':''} <span class="sort-ind" id="sort_nota_${di}"></span></th>`
+  ).join('');
+  document.getElementById('tHead').innerHTML = `<tr>
+    <th onclick="sortTable('nome')">Aluno <span class="sort-ind" id="sort_nome"></span></th>
+    <th onclick="sortTable('sit')">Sit. <span class="sort-ind" id="sort_sit"></span></th>
+    <th>Perfil</th>
+    ${discThs}
+    <th onclick="sortTable('freq')">Freq. <span class="sort-ind" id="sort_freq"></span></th>
+    <th onclick="sortTable('media')">Média <span class="sort-ind" id="sort_media"></span></th>
+  </tr>`;
+}
+
+function sortTable(col) {
+  if (tSortCol === col) tSortDir = -tSortDir;
+  else { tSortCol = col; tSortDir = 1; }
+  // Clear all indicators
+  document.querySelectorAll('.sort-ind').forEach(el => el.textContent = '');
+  const ind = document.getElementById('sort_' + col);
+  if (ind) ind.textContent = tSortDir > 0 ? '▲' : '▼';
+  renderTable();
+}
+
+function renderTable() {
+  const q  = document.getElementById('searchBox').value.toLowerCase();
+  const fs = document.getElementById('filtSit').value;
+  const ff = document.getElementById('filtFlag').value;
+
+  let list = S.alunos.filter(a => {
+    if (q && !a.nome.toLowerCase().includes(q)) return false;
+    if (fs && a.sit !== fs) return false;
+    if (ff) {
+      if (ff === 'freqbaixa') return hasFreqBaixa(a);
+      if (getFlag(a) !== ff) return false;
+    }
+    return true;
+  });
+
+  if (tSortCol) {
+    list = [...list].sort((a,b) => {
+      let av, bv;
+      if (tSortCol === 'nome') { av = a.nome; bv = b.nome; return tSortDir * av.localeCompare(bv); }
+      if (tSortCol === 'sit')  { av = a.sit;  bv = b.sit;  return tSortDir * av.localeCompare(bv); }
+      if (tSortCol === 'freq') { av = a.freqGeral ?? -1; bv = b.freqGeral ?? -1; return tSortDir * (av - bv); }
+      if (tSortCol === 'media'){ av = a.media ?? -1; bv = b.media ?? -1; return tSortDir * (av - bv); }
+      if (tSortCol.startsWith('nota_')) {
+        const di = parseInt(tSortCol.replace('nota_',''));
+        av = a.notas[di] ?? -1; bv = b.notas[di] ?? -1;
+        return tSortDir * (av - bv);
+      }
+      return 0;
+    });
+  }
+
+  document.getElementById('tableCount').textContent = `${list.length} aluno(s)`;
+
+  document.getElementById('tBody').innerHTML = list.map(a => {
+    const flag = getFlag(a);
+    const notasCells = a.notas.map(n => `<td><span class="nc nc-${notaCls(n)}">${n !== null ? n : '—'}</span></td>`).join('');
+    const fq = a.freqGeral;
+    const freqAlert = fq !== null && fq < S.freqMin;
+    const freqHtml = fq !== null
+      ? `<div class="freq-inline">
+          <div class="freq-mini"><div class="freq-mini-fill" style="width:${fq}%;background:${freqCol(fq)}"></div></div>
+          <span class="freq-num" style="color:${freqCol(fq)}">${fq}%</span>
+          ${freqAlert ? `<span title="Frequência abaixo do mínimo de ${S.freqMin}%">⚠️</span>` : ''}
+        </div>`
+      : '<span style="color:var(--muted);font-size:11px">—</span>';
+    const sitCol = a.sit==='Ativo'?'var(--green)':a.sit==='Transferido'?'var(--accent)':'var(--muted)';
+    return `<tr class="clickable ${freqAlert?'freq-alert':''}" onclick="showAluno('${a.nome.replace(/'/g,"\\'").replace(/"/g,'&quot;')}')">
+      <td style="font-weight:600;max-width:210px;word-break:break-word">${a.nome}</td>
+      <td><span style="font-size:11px;font-weight:600;color:${sitCol}">${a.sit}</span></td>
+      <td>${flag ? flagChip(flag) : ''}${freqAlert&&flag!=='busca'?`<span class="flag-freqbaixa flag">📅 &lt;${S.freqMin}%</span>`:''}</td>
+      ${notasCells}
+      <td>${freqHtml}</td>
+      <td><span style="font-family:'DM Mono',monospace;font-weight:500;color:${notaCol(a.media)}">${a.media !== null ? a.media.toFixed(1) : '—'}</span></td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="${5+S.disciplinas.length}" style="text-align:center;padding:40px;color:var(--muted)">Nenhum aluno encontrado.</td></tr>`;
+}
+
+// ═══════════════════════════════════════════════════
+// ALUNO DETAIL
+// ═══════════════════════════════════════════════════
+let alunoCharts = [];
+
+function showAluno(nome) {
+  const a = S.alunos.find(x => x.nome === nome);
+  if (!a) return;
+  switchTab('aluno');
+  alunoCharts.forEach(c => c.destroy()); alunoCharts = [];
+
+  const flag = getFlag(a);
+  const ns = a.notas.filter(n => n !== null);
+  const verm = ns.filter(n => n < 4).length;
+  const amar = ns.filter(n => n >= 4 && n < 6).length;
+  const verd = ns.filter(n => n >= 6).length;
+  const freqBaixaFlag = a.freqGeral !== null && a.freqGeral < S.freqMin;
+
+  const alertMap = {
+    busca: { cls:'red', icon:'🚨', title:'AÇÃO URGENTE — Busca Ativa / Recomposição Intensiva',
+      text: `Aluno apresenta ${verm} nota(s) abaixo de 4,0${freqBaixaFlag?' e frequência de '+a.freqGeral+'% (mínimo exigido: '+S.freqMin+'%)':''}.
+Providências: contato imediato com responsável · encaminhamento ao EOE intensivo · relatório ao gestor · Conselho Tutelar se necessário (Art. 246 CP).` },
+    freqbaixa: { cls:'red', icon:'📅', title:'FREQUÊNCIA ABAIXO DO MÍNIMO EXIGIDO',
+      text: `Frequência atual: ${a.freqGeral}% — abaixo do mínimo de ${S.freqMin}%. Situação de risco de reprovação por falta.
+Providências: contato imediato com responsável · justificativa de faltas · Busca Ativa se necessário (Res. SEDUC-39/2023).` },
+    atencao: { cls:'amber', icon:'⚠️', title:'Atenção — Consolidação e Recuperação Contínua',
+      text: `${amar} disciplina(s) com nota entre 4,0 e 5,9. Plano de recuperação contínua no EOE. Atividades diferenciadas de recomposição. Acompanhamento semanal.` },
+    ok: { cls:'blue', icon:'📘', title:'Desempenho Adequado — Manutenção e Progresso',
+      text: 'Aluno em trajetória regular. Reforçar hábitos de estudo, presença nos EOEs e monitoramento bimestral.' },
+    destaque: { cls:'green', icon:'⭐', title:'Destaque — Enriquecimento e Protagonismo',
+      text: 'Alto desempenho. Propor desafios ampliados, projetos de pesquisa, Olimpíadas do Conhecimento, mentoria de pares e liderança no Grêmio Estudantil.' }
+  };
+  const al = alertMap[flag] || alertMap['ok'];
+
+  // Bimestres timeline
+  const bimCells = [1,2,3,4].map(b => {
+    const h = S.history[b];
+    const ab = h ? h.find(x => x.nome === nome) : null;
+    const med = ab && ab.media !== null ? ab.media.toFixed(1) : '—';
+    const isCur = b === S.bim;
+    const isFut = !h && b > S.bim;
+    return `<div class="bim-cell ${isCur?'current':''} ${isFut?'future':''}">
+      <div class="bim-num" style="color:${isCur?'var(--accent)':'var(--text)'}">${b}º</div>
+      <div class="bim-label">Bimestre</div>
+      <div class="bim-media" style="color:${ab && ab.media!==null?notaCol(ab.media):'var(--muted)'}">${med}</div>
+    </div>`;
+  }).join('');
+
+  // Disc cells
+  const discCells = S.disciplinas.map((disc, di) => {
+    const n = a.notas[di];
+    const f = a.faltas[di] || 0;
+    const ac = a.ausComp[di] || 0;
+    const fLiq = Math.max(0, f - ac);
+    const cl = n !== null ? notaCls(n) : '';
+    const acBadge = ac > 0 ? `<span style="color:var(--green);font-size:10px"> (${ac} AC)</span>` : '';
+    return `<div class="disc-cell ${cl}">
+      <div class="disc-name" title="${disc.label}">${disc.label}</div>
+      <div class="disc-nota" style="color:${notaCol(n)}">${n !== null ? n : '—'}</div>
+      <div class="disc-faltas">${f} falta${f!==1?'s':''}${acBadge}${ac>0?`<span style="color:var(--muted);font-size:10px"> · ${fLiq} líq.</span>`:''}</div>
+    </div>`;
+  }).join('');
+
+  // Rec cells
+  const recCells = S.disciplinas.map((disc, di) => {
+    const n = a.notas[di];
+    if (n === null) return '';
+    let rec, cls;
+    if (n < 4)      { cls='red';   rec='⚡ Recomposição urgente · Intervenção individual · Avaliação formativa adicional · Contato família'; }
+    else if (n < 6) { cls='amber'; rec='📚 Revisão de conceitos · Reforço no EOE · Monitoramento semanal · Atividade diferenciada'; }
+    else            { cls='green'; rec='🚀 Aprofundamento · Desafios ampliados · Projetos de pesquisa · Protagonismo estudantil'; }
+    return `<div class="rec-cell ${cls}"><div class="rec-disc">${disc.label} — ${n}</div><div class="rec-text">${rec}</div></div>`;
+  }).join('');
+
+  const barId = 'aBar_' + Date.now();
+
+  document.getElementById('alunoContent').innerHTML = `
+    <button class="back-btn" onclick="switchTab('overview')">← Voltar à Visão Geral</button>
+
+    <div class="detail-header-card">
+      <div class="avatar" style="${avatarStyle(flag)}">${initials(a.nome)}</div>
+      <div>
+        <div class="detail-name">${a.nome}</div>
+        <div class="detail-meta">${S.turma} · ${S.bim}º Bimestre · ${a.sit}</div>
+      </div>
+      <div class="detail-chips">
+        ${flag ? flagChip(flag) : ''}
+        ${freqBaixaFlag && flag!=='busca' && flag!=='freqbaixa' ? `<span class="flag flag-busca">📅 ${a.freqGeral}%</span>` : ''}
+        ${a.freqGeral !== null ? `<span class="flag" style="background:var(--surface2);color:var(--text2);border:1px solid var(--border)">📅 ${a.freqGeral}%</span>` : ''}
+        ${a.media !== null ? `<span class="flag" style="background:${notaCol(a.media)}18;color:${notaCol(a.media)};border:1px solid ${notaCol(a.media)}40">Média ${a.media.toFixed(1)}</span>` : ''}
+      </div>
+    </div>
+
+    ${freqBaixaFlag ? `
+    <div class="freq-alert-banner">
+      🚨 FREQUÊNCIA ABAIXO DO MÍNIMO — ${a.freqGeral}% (mínimo exigido: ${S.freqMin}%) — Risco de reprovação por falta. Busca Ativa obrigatória (Res. SEDUC-39/2023).
+    </div>` : ''}
+
+    <div class="alert-card ${al.cls}">
+      <div class="alert-icon">${al.icon}</div>
+      <div><div class="alert-title">${al.title}</div><div class="alert-text" style="white-space:pre-line">${al.text}</div></div>
+    </div>
+
+    <div class="bim-row">${bimCells}</div>
+    <div class="disc-grid">${discCells}</div>
+
+    <div class="detail-grid" style="margin-bottom:16px">
+      <div class="chart-card">
+        <h3>Notas por Disciplina</h3>
+        <div class="chart-wrap"><canvas id="${barId}"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3>Distribuição de Notas</h3>
+        <div style="display:flex;align-items:center;justify-content:space-around;height:190px">
+          <div style="text-align:center">
+            <div style="font-family:'DM Mono',monospace;font-size:52px;font-weight:500;color:var(--red);line-height:1">${verm}</div>
+            <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-top:6px">Vermelho<br>&lt; 4,0</div>
+          </div>
+          <div style="text-align:center">
+            <div style="font-family:'DM Mono',monospace;font-size:52px;font-weight:500;color:var(--amber);line-height:1">${amar}</div>
+            <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-top:6px">Atenção<br>4,0 – 5,9</div>
+          </div>
+          <div style="text-align:center">
+            <div style="font-family:'DM Mono',monospace;font-size:52px;font-weight:500;color:var(--green);line-height:1">${verd}</div>
+            <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-top:6px">Verde<br>≥ 6,0</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-bottom:14px">Recomendações por Disciplina</h2>
+      <div class="rec-grid">${recCells || '<span style="color:var(--muted);font-size:12px">Sem notas registradas neste bimestre.</span>'}</div>
+    </div>
+  `;
+
+  setTimeout(() => {
+    const ctx = document.getElementById(barId);
+    if (!ctx) return;
+    const c = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: S.disciplinas.map(d => d.label.length > 8 ? d.label.slice(0,8)+'.' : d.label),
+        datasets: [{
+          data: a.notas.map(n => n !== null ? n : 0),
+          backgroundColor: a.notas.map(n => n===null?'#e3e6ed': n<4?'#ffc9c9': n<6?'#ffec99':'#b2f2bb'),
+          borderColor:     a.notas.map(n => n===null?'#cdd1dc': n<4?'#c92a2a': n<6?'#e67700':'#2f9e44'),
+          borderWidth: 1, borderRadius: 5
+        }]
+      },
+      options: {
+        responsive:true, maintainAspectRatio:false,
+        plugins:{ legend:{ display:false },
+          annotation:{ annotations:{ line6:{ type:'line', yMin:6, yMax:6, borderColor:'#2f9e44', borderWidth:1, borderDash:[4,4] } } }
+        },
+        scales:{
+          x:{ ticks:{ color:'#8c91ab', font:{size:10} }, grid:{ display:false } },
+          y:{ min:0, max:10, ticks:{ stepSize:2, color:'#8c91ab' }, grid:{ color:'#f0f2f5' } }
+        }
+      }
+    });
+    alunoCharts.push(c);
+  }, 50);
+}
+
+// ═══════════════════════════════════════════════════
+// RISCO & FREQUÊNCIA
+// ═══════════════════════════════════════════════════
+function renderRisco() {
+  const at = S.alunos.filter(a => a.sit === 'Ativo');
+  const busca   = at.filter(a => getFlag(a) === 'busca');
+  const freqBx  = at.filter(a => getFlag(a) === 'freqbaixa');
+  const atencao = at.filter(a => getFlag(a) === 'atencao');
+
+  if (!busca.length && !freqBx.length && !atencao.length) {
+    document.getElementById('riscoContent').innerHTML = '<div class="empty"><div class="icon">✅</div><h3>Nenhum aluno em risco crítico</h3><p>Todos os alunos ativos estão com desempenho e frequência adequados.</p></div>';
+    return;
+  }
+
+  let html = '';
+
+  if (busca.length) {
+    html += `<div class="section-title"><span class="dot" style="background:var(--red)"></span>🚨 Busca Ativa Imediata — ${busca.length} aluno(s)</div>`;
+    html += buildRiscoTable(busca, 'red');
+  }
+
+  if (freqBx.length) {
+    html += `<div class="section-title" style="margin-top:24px"><span class="dot" style="background:var(--red)"></span>📅 Frequência Abaixo de ${S.freqMin}% — ${freqBx.length} aluno(s)</div>`;
+    html += `<div class="card" style="padding:14px">
+      <p style="font-size:12px;color:var(--text2);margin-bottom:10px">Alunos com desempenho adequado nas notas, mas com frequência abaixo do mínimo exigido. Risco de reprovação por falta. Protocolo de Busca Ativa (Res. SEDUC-39/2023) deve ser ativado.</p>
+      ${freqBx.map(a => `
+        <div class="freq-aluno-row" style="cursor:pointer" onclick="showAluno('${a.nome.replace(/'/g,"\\'")}')">
+          <div class="freq-aluno-name">${a.nome}</div>
+          <div style="flex:1;height:5px;background:#ffc9c9;border-radius:3px;overflow:hidden;max-width:100px">
+            <div style="height:100%;background:var(--red);width:${a.freqGeral}%;border-radius:3px"></div>
+          </div>
+          <div class="freq-aluno-pct">${a.freqGeral}%</div>
+          <div class="freq-aluno-badge">${S.freqMin - a.freqGeral}pp abaixo do mínimo</div>
+        </div>`).join('')}
+    </div>`;
+  }
+
+  if (atencao.length) {
+    html += `<div class="section-title" style="margin-top:24px"><span class="dot" style="background:var(--amber)"></span>⚠️ Atenção — Recomposição — ${atencao.length} aluno(s)</div>`;
+    html += buildRiscoTable(atencao, 'amber');
+  }
+
+  document.getElementById('riscoContent').innerHTML = html;
+}
+
+function buildRiscoTable(list, color) {
+  const headers = S.disciplinas.map(d => `<th title="${d.label}">${d.label.slice(0,7)}${d.label.length>7?'.':''}</th>`).join('');
+  const rows = list.map(a => {
+    const ns = a.notas.map((n,di) => `<td><span class="nc nc-${notaCls(n)}">${n !== null ? n : '—'}</span></td>`).join('');
+    const freqBaixaFlag = a.freqGeral !== null && a.freqGeral < S.freqMin;
+    return `<tr class="clickable" onclick="showAluno('${a.nome.replace(/'/g,"\\'")}')">
+      <td style="font-weight:600">${a.nome}${freqBaixaFlag?`<span class="flag-freqbaixa flag" style="margin-left:5px">📅 ${a.freqGeral}%</span>`:''}</td>
+      <td><span style="font-family:'DM Mono',monospace;font-weight:500;color:${notaCol(a.media)}">${a.media !== null ? a.media.toFixed(1) : '—'}</span></td>
+      ${ns}
+      <td><span style="font-family:'DM Mono',monospace;font-weight:500;color:${freqCol(a.freqGeral)}">${a.freqGeral !== null ? a.freqGeral+'%' : '—'}</span></td>
+    </tr>`;
+  }).join('');
+  return `<div class="table-card"><div class="table-wrap"><table>
+    <thead><tr><th>Aluno</th><th>Média</th>${headers}<th>Freq.</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table></div></div>`;
+}
+
+// ═══════════════════════════════════════════════════
+// DESTAQUE & AÇÕES
+// ═══════════════════════════════════════════════════
+function renderDestaque() {
+  const at = S.alunos.filter(a => a.sit === 'Ativo');
+  const dest   = at.filter(a => getFlag(a) === 'destaque');
+  const ok     = at.filter(a => getFlag(a) === 'ok');
+  const amar   = at.filter(a => getFlag(a) === 'atencao');
+  const busca  = at.filter(a => getFlag(a) === 'busca' || getFlag(a) === 'freqbaixa');
+
+  let html = '';
+  if (dest.length) {
+    html += `<div class="section-title"><span class="dot" style="background:var(--green)"></span>⭐ Destaques — Desafio & Protagonismo (${dest.length})</div>`;
+    html += '<div class="dest-grid">' + dest.map(a => destCard(a,'green','🚀 Olimpíadas do Conhecimento · Projetos de pesquisa · Mentoria de pares · Grêmio · Tutoria reversa')).join('') + '</div>';
+  }
+  if (ok.length) {
+    html += `<div class="section-title" style="margin-top:20px"><span class="dot" style="background:var(--accent)"></span>📘 Desempenho Adequado — Consolidação (${ok.length})</div>`;
+    html += '<div class="dest-grid">' + ok.map(a => destCard(a,'blue','📚 EOE focado · Revisão sistemática · Monitoramento bimestral · Parceria família')).join('') + '</div>';
+  }
+  if (amar.length) {
+    html += `<div class="section-title" style="margin-top:20px"><span class="dot" style="background:var(--amber)"></span>⚠️ Atenção — Recomposição (${amar.length})</div>`;
+    html += '<div class="dest-grid">' + amar.map(a => destCard(a,'amber','🔄 Recuperação contínua · Plano individualizado · Acompanhamento semanal · Contato família')).join('') + '</div>';
+  }
+  if (busca.length) {
+    html += `<div class="section-title" style="margin-top:20px"><span class="dot" style="background:var(--red)"></span>🚨 Busca Ativa — Intervenção Urgente (${busca.length})</div>`;
+    html += '<div class="dest-grid">' + busca.map(a => destCard(a,'red','📞 Contato imediato responsável · Relatório ao gestor · EOE intensivo · Protocolo Busca Ativa')).join('') + '</div>';
+  }
+
+  document.getElementById('destaqueContent').innerHTML = html || '<div class="empty"><div class="icon">📊</div><h3>Sem dados suficientes</h3><p>Importe os dados da turma primeiro.</p></div>';
+}
+
+function destCard(a, cls, action) {
+  const freqBaixaFlag = a.freqGeral !== null && a.freqGeral < S.freqMin;
+  const notas = a.notas.map((n,di) => n !== null
+    ? `<span class="nc nc-${notaCls(n)}" title="${S.disciplinas[di]?.label}" style="width:30px;height:22px;font-size:11px">${n}</span>`
+    : '').join('');
+  return `<div class="dest-card" style="border-left:3px solid var(--${cls==='blue'?'accent':cls})" onclick="showAluno('${a.nome.replace(/'/g,"\\'")}')">
+    <div class="dest-card-name">${a.nome}</div>
+    <div class="dest-card-meta">
+      Média <strong style="color:${notaCol(a.media)}">${a.media !== null ? a.media.toFixed(1) : '—'}</strong>
+      · Freq. <strong style="color:${freqCol(a.freqGeral)}">${a.freqGeral !== null ? a.freqGeral+'%' : '—'}</strong>
+      ${freqBaixaFlag ? `<span class="flag-freqbaixa flag" style="margin-left:2px">⚠️ &lt;${S.freqMin}%</span>` : ''}
+    </div>
+    <div class="mini-notas">${notas}</div>
+    <div class="dest-card-action ${cls}">${action}</div>
+  </div>`;
+}
+// ═══════════════════════════════════════════════════
+// CONSELHO · ATA
+// ═══════════════════════════════════════════════════
+let _encList = [];
+let _encCounter = 0;
+let _termoState = {};
+
+function _g(id) { const el = document.getElementById(id); return el ? el.value.trim() : ''; }
+
+function _fmtData(s) {
+  if (!s) return '';
+  const [y,m,d] = s.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+function addEnc() {
+  _encCounter++;
+  _encList.push({ id: _encCounter, acao: '', responsavel: '', prazo: '' });
+  _renderEncList();
+}
+
+function removeEnc(id) {
+  _encList = _encList.filter(e => e.id !== id);
+  _renderEncList();
+}
+
+function _renderEncList() {
+  const el = document.getElementById('encList');
+  if (!el) return;
+  if (!_encList.length) {
+    el.innerHTML = '<div style="color:var(--muted);font-size:12px;font-style:italic;padding:8px 0">Nenhum encaminhamento adicionado ainda. Clique em "+ Adicionar Encaminhamento".</div>';
+    return;
+  }
+  el.innerHTML = _encList.map(e => `
+    <div class="enc-item" id="enc-${e.id}">
+      <div>
+        <div class="enc-field-label">Encaminhamento / Ação</div>
+        <input type="text" value="${e.acao}" placeholder="Descreva a ação deliberada…" oninput="_encList.find(x=>x.id===${e.id}).acao=this.value">
+      </div>
+      <div>
+        <div class="enc-field-label">Responsável</div>
+        <input type="text" value="${e.responsavel}" placeholder="Nome ou cargo" oninput="_encList.find(x=>x.id===${e.id}).responsavel=this.value">
+      </div>
+      <div>
+        <div class="enc-field-label">Prazo</div>
+        <input type="date" value="${e.prazo}" oninput="_encList.find(x=>x.id===${e.id}).prazo=this.value">
+      </div>
+      <button class="enc-remove" onclick="removeEnc(${e.id})" title="Remover">×</button>
+    </div>`).join('');
+}
+
+function _renderTermometro() {
+  const grid = document.getElementById('termometroGrid');
+  if (!grid) return;
+  if (!S.disciplinas.length) {
+    grid.innerHTML = '<div style="color:var(--muted);font-size:12px;font-style:italic">Processe os dados da turma (aba Importar) para gerar o termômetro por disciplina.</div>';
+    return;
+  }
+  grid.innerHTML = S.disciplinas.map(d => {
+    const cur = _termoState[d.label] || '';
+    return `<div class="termo-card">
+      <div class="termo-disc" title="${d.label}">${d.label}</div>
+      <div class="termo-btns">
+        <button class="termo-btn ${cur==='verde'?'sel-verde':''}" onclick="_setTermo('${d.label.replace(/'/g,"\\'")}','verde')">✅ Bom</button>
+        <button class="termo-btn ${cur==='amber'?'sel-amber':''}" onclick="_setTermo('${d.label.replace(/'/g,"\\'")}','amber')">⚠️ Atenção</button>
+        <button class="termo-btn ${cur==='red'?'sel-red':''}" onclick="_setTermo('${d.label.replace(/'/g,"\\'")}','red')">🔴 Crítico</button>
+        <button class="termo-btn ${cur==='purple'?'sel-purple':''}" onclick="_setTermo('${d.label.replace(/'/g,"\\'")}','purple')">💜 N/A</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function _setTermo(disc, val) {
+  _termoState[disc] = _termoState[disc] === val ? '' : val;
+  _renderTermometro();
+}
+
+function _buildTermoTexto() {
+  const entries = Object.entries(_termoState).filter(([,v]) => v);
+  if (!entries.length) return '';
+  const map = { verde: '✅ Bom', amber: '⚠️ Atenção', red: '🔴 Crítico', purple: '💜 N/A' };
+  return entries.map(([d, v]) => `   ${d}: ${map[v] || v}`).join('\n');
+}
+
+function gerarAta() {
+  const escola    = _g('ataEscola')      || '[Escola não informada]';
+  const diretor   = _g('ataDiretor')     || '[Diretor(a) não informado(a)]';
+  const coord     = _g('ataCoordenador') || '[Coordenador(a) não informado(a)]';
+  const turma     = _g('ataTurma')       || S.turma || '[Turma não informada]';
+  const bimestre  = _g('ataBimestre')    || `${S.bim}º Bimestre`;
+  const ano       = _g('ataAno')         || new Date().getFullYear();
+  const dataR     = _fmtData(_g('ataData')) || '[Data não informada]';
+  const hIni      = _g('ataHoraInicio')  || '___h___';
+  const hFim      = _g('ataHoraFim')     || '___h___';
+  const local     = _g('ataLocal')       || '[Local/Sala]';
+  const presentes = _g('ataPresentes')   || '[Lista de participantes não informada]';
+
+  const ativos = S.alunos.filter(a => a.sit === 'Ativo');
+  const total  = S.alunos.length;
+  const nAtiv  = ativos.length;
+  const busca  = ativos.filter(a => getFlag(a) === 'busca').length;
+  const atenc  = ativos.filter(a => getFlag(a) === 'atencao').length;
+  const dest   = ativos.filter(a => getFlag(a) === 'destaque').length;
+  const freqBx = ativos.filter(a => a.freqGeral !== null && a.freqGeral < S.freqMin).length;
+  const medias = ativos.map(a => a.media).filter(n => n !== null);
+  const mg     = medias.length ? (medias.reduce((a,b)=>a+b,0)/medias.length).toFixed(2).replace('.',',') : 'não calculada';
+  const nDiscs = S.disciplinas.length;
+
+  const termoTxt = _buildTermoTexto();
+
+  const encTxt = _encList.filter(e => e.acao.trim()).map((e,i) => {
+    const prazo = e.prazo ? _fmtData(e.prazo) : 'Prazo a definir';
+    const resp  = e.responsavel || 'Responsável a definir';
+    return `   ${i+1}. ${e.acao}\n      Responsável: ${resp} | Prazo: ${prazo}`;
+  }).join('\n');
+
+  const blocos = [
+    ['q1','Perfil Geral e Clima de Aprendizagem da Turma'],
+    ['q2','Padrões de Dificuldade por Disciplina — Hipóteses Pedagógicas'],
+    ['q3','Disciplinas com Melhor Desempenho — Boas Práticas Identificadas'],
+    ['q4','Análise de Frequência — Contextos e Fatores'],
+    ['q5','Voz do Aluno — Autoavaliação e Escuta Ativa'],
+    ['q6','Instrumentos Avaliativos — Avaliação Contínua e Cumulativa'],
+    ['q7','Critérios Avaliativos e Devolutiva Qualitativa'],
+    ['q8','Recuperação Contínua — Estratégias e Efetividade'],
+    ['q9','Equidade na Avaliação — NEE e Vulnerabilidades'],
+    ['q10','Análise do Termômetro por Disciplina'],
+    ['q11','Socialização de Boas Práticas — O Que Funcionou'],
+    ['q12','Reflexão Crítica — Práticas a Revisar no Próximo Bimestre'],
+    ['q13','Demandas de Formação Continuada Identificadas'],
+  ];
+
+  let secAnalise = '';
+  blocos.forEach(([id, titulo]) => {
+    const val = _g(id);
+    if (val) secAnalise += `\n  ${titulo}:\n  ${val}\n`;
+  });
+
+  const conclusao = _g('qConclusao') || 'Não registrada.';
+  const sugestao  = _g('qSugestao');
+  const dataHoje  = new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'});
+
+  const SEP = '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━';
+
+  const ata = [
+    `ATA DO CONSELHO DE CLASSE`,
+    `${escola.toUpperCase()}`,
+    `${bimestre.toUpperCase()} — ANO LETIVO ${ano}`,
+    `TURMA: ${turma.toUpperCase()}`,
+    ``,
+    SEP,
+    ``,
+    `IDENTIFICAÇÃO`,
+    ``,
+    `Escola:                   ${escola}`,
+    `Diretor(a):               ${diretor}`,
+    `Coordenador(a) Ped.:      ${coord}`,
+    `Turma / Série:            ${turma}`,
+    `Período Avaliativo:       ${bimestre} — Ano Letivo ${ano}`,
+    `Data da Reunião:          ${dataR}`,
+    `Horário:                  ${hIni} às ${hFim}`,
+    `Local:                    ${local}`,
+    ``,
+    SEP,
+    ``,
+    `PARTICIPANTES PRESENTES`,
+    ``,
+    presentes,
+    ``,
+    SEP,
+    ``,
+    `ABERTURA`,
+    ``,
+    `Às ${hIni} horas, reuniu-se o Conselho de Classe referente ao ${bimestre} do Ano Letivo ${ano}, na ${local}, da ${escola}, sob a coordenação de ${coord} e com a presença dos docentes e demais participantes acima listados. A reunião foi conduzida em conformidade com as normativas vigentes: Lei de Diretrizes e Bases da Educação Nacional (Lei nº 9.394/1996), Indicador CEB 22/1998 e Resolução SE nº 08/2012, que estabelecem que os aspectos qualitativos da aprendizagem devem sobrepor-se aos quantitativos e que a avaliação deve ser contínua e cumulativa.`,
+    ``,
+    SEP,
+    ``,
+    `PANORAMA QUANTITATIVO DA TURMA`,
+    `(dado subsidiário — os aspectos qualitativos sobrepõem os quantitativos, conforme Ind. CEB 22/98)`,
+    ``,
+    total > 0
+      ? `Total de alunos: ${total}  |  Ativos: ${nAtiv}  |  Não-ativos: ${total - nAtiv}\nMédia geral da turma: ${mg}  |  Disciplinas analisadas: ${nDiscs}\nAlunos em Busca Ativa (≥2 notas < 4,0): ${busca}\nAlunos em Atenção / Recomposição: ${atenc}\nAlunos em Destaque (média ≥ 8,0): ${dest}\nAlunos com frequência abaixo de ${S.freqMin}%: ${freqBx}`
+      : '(Dados da turma não carregados no sistema — preencher manualmente se necessário)',
+    termoTxt ? `\nTERMÔMETRO QUALITATIVO POR DISCIPLINA (avaliação do colegiado):\n${termoTxt}` : '',
+    ``,
+    SEP,
+    ``,
+    `ANÁLISE QUALITATIVA — DELIBERAÇÕES DO COLEGIADO`,
+    ``,
+    secAnalise || '  (Nenhum registro inserido nesta seção.)',
+    SEP,
+    ``,
+    `ENCAMINHAMENTOS DELIBERADOS PELO COLEGIADO`,
+    ``,
+    encTxt || '  Nenhum encaminhamento formal registrado nesta reunião.',
+    ``,
+    SEP,
+    ``,
+    `CONCLUSÃO GERAL DO CONSELHO DE CLASSE`,
+    ``,
+    conclusao,
+    ``,
+    sugestao ? `OBSERVAÇÕES ADICIONAIS DO COLEGIADO:\n${sugestao}\n\n${SEP}\n` : `${SEP}\n`,
+    `ENCERRAMENTO`,
+    ``,
+    `Nada mais havendo a tratar, a reunião foi encerrada às ${hFim} horas. Esta ata, lavrada em conformidade com as deliberações do colegiado, será assinada pelos participantes e arquivada na Secretaria da Unidade Escolar.`,
+    ``,
+    `${local}, ${dataR}.`,
+    ``,
+    ``,
+    `_______________________________________________`,
+    `${coord}`,
+    `Coordenador(a) Pedagógico(a)`,
+    ``,
+    ``,
+    `_______________________________________________`,
+    `${diretor}`,
+    `Diretor(a)`,
+    ``,
+    ``,
+    `_______________________________________________`,
+    `Docente Representante do Colegiado`,
+    ``,
+    SEP,
+    `Documento gerado em ${dataHoje} · Sistema Conselho de Classe · Simioni`,
+    `Uso exclusivamente pedagógico e institucional`,
+    SEP,
+  ].join('\n');
+
+  _renderAtaModal(ata);
+}
+
+function _renderAtaModal(texto) {
+  document.getElementById('ataOverlay')?.remove();
+  const esc = texto.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const ov  = document.createElement('div');
+  ov.className = 'ata-overlay';
+  ov.id = 'ataOverlay';
+  ov.innerHTML = `
+    <div class="ata-modal">
+      <div class="ata-modal-header">
+        <span style="font-size:20px">📄</span>
+        <h3>Ata do Conselho de Classe — Prévia</h3>
+        <button class="btn btn-ghost" style="padding:6px 14px;font-size:12px" onclick="document.getElementById('ataOverlay').remove()">✕ Fechar</button>
+      </div>
+      <div class="ata-modal-body">
+        <div class="ata-content" id="ataConteudo">${esc}</div>
+      </div>
+      <div class="ata-modal-footer">
+        <button class="btn btn-ghost" onclick="_copiarAta()">📋 Copiar Texto</button>
+        <button class="btn btn-ghost" onclick="_baixarAta()">💾 Baixar .txt</button>
+        <button class="btn btn-primary" style="font-size:13px" onclick="_imprimirAta()">🖨️ Imprimir / Salvar PDF</button>
+      </div>
+    </div>`;
+  document.body.appendChild(ov);
+  ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
+}
+
+function _copiarAta() {
+  const txt = document.getElementById('ataConteudo')?.innerText || '';
+  navigator.clipboard?.writeText(txt).then(() => alert('Ata copiada para a área de transferência!')).catch(() => {
+    const ta = Object.assign(document.createElement('textarea'),{value:txt});
+    document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+    alert('Ata copiada!');
+  });
+}
+
+function _baixarAta() {
+  const txt   = document.getElementById('ataConteudo')?.innerText || '';
+  const turma = (_g('ataTurma') || 'turma').replace(/\s+/g,'_').slice(0,20);
+  const data  = (_g('ataData') || '').replace(/-/g,'');
+  const nome  = `ata_conselho_${turma}_${data||'sem_data'}.txt`;
+  const a     = Object.assign(document.createElement('a'), {
+    href: URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'})),
+    download: nome
+  });
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+
+function _imprimirAta() {
+  const conteudo = document.getElementById('ataConteudo');
+  const win = window.open('','_blank','width=900,height=800');
+  win.document.write(`<!DOCTYPE html><html><head>
+    <meta charset="UTF-8"><title>Ata do Conselho de Classe</title>
+    <style>
+      body{font-family:'Times New Roman',serif;font-size:12pt;line-height:1.85;color:#000;padding:20mm 25mm;margin:0}
+      pre{white-space:pre-wrap;font-family:inherit;font-size:inherit;margin:0}
+      @media print{@page{margin:20mm 25mm}body{padding:0}}
+    </style>
+  </head><body>
+    <pre>${conteudo ? conteudo.innerHTML : ''}</pre>
+    <script>window.onload=function(){setTimeout(()=>window.print(),300)}<\/script>
+  </body></html>`);
+  win.document.close();
+}
+
+function limparConselho() {
+  if (!confirm('Deseja limpar todos os campos do formulário do Conselho de Classe?')) return;
+  ['ataEscola','ataDiretor','ataCoordenador','ataTurma','ataAno','ataData',
+   'ataHoraInicio','ataHoraFim','ataLocal','ataPresentes',
+   'q1','q2','q3','q4','q5','q6','q7','q8','q9','q10','q11','q12','q13',
+   'qConclusao','qSugestao'].forEach(id => { const el=document.getElementById(id); if(el) el.value=''; });
+  _encList = []; _encCounter = 0; _termoState = {};
+  _renderEncList(); _renderTermometro();
+}
+
+// Inicializa encaminhamentos
+_renderEncList();
+</script>
+</body>
+</html>
